@@ -44,7 +44,10 @@ struct WorkoutDetailView: View {
             detail = "\(row.set.reps) × \(seconds) s"
             trailing = nil
         } else {
-            detail = "\(unit.format(kg: row.set.weightKg)) \(unit.rawValue) × \(row.set.reps)"
+            // A bodyweight or Reps Only set: "0 kg" would read as a typo.
+            detail = row.set.weightKg == 0
+                ? "\(row.set.reps) reps"
+                : "\(unit.format(kg: row.set.weightKg)) \(unit.rawValue) × \(row.set.reps)"
             // No estimate for a bodyweight set or one past the rep cap, so nothing to print for it.
             let estimate = OneRepMax.estimate(row.set.value)
             let oneRepMax = estimate > 0 ? "1RM \(unit.format(kg: estimate))" : nil

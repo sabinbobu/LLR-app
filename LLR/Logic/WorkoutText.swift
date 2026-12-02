@@ -35,7 +35,7 @@ enum WorkoutText {
 
     private static func label(_ set: SetLine, unit: WeightUnit) -> String {
         let base = set.durationSeconds.map { "\(set.reps) × \($0) s" }
-            ?? "\(unit.format(kg: set.weightKg)) × \(set.reps)"
+            ?? (set.weightKg == 0 ? "\(set.reps) reps" : "\(unit.format(kg: set.weightKg)) × \(set.reps)")
         switch set.kind {
         case .drop: return base + " (drop)"
         case .failure: return base + " (failure)"

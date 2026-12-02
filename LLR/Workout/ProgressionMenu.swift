@@ -16,7 +16,8 @@ struct ProgressionMenu: View {
                     Button("Add \(Progression.holdStepSeconds) s Each Session") { model.setProgression(.time, range: nil, for: entry) }
                 } else {
                     rules
-                    if config != nil { stepMenu }
+                    // Reps Only carries no load, so there is no weight step to choose.
+                    if config != nil, entry.tracking == .weightReps { stepMenu }
                 }
             } label: {
                 Label("Progression: \(Progression.title(config))", systemImage: "chart.line.uptrend.xyaxis")

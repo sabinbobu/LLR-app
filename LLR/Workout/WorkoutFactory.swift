@@ -28,9 +28,10 @@ enum WorkoutFactory {
             entry.supersetGroup = sourceEntry.supersetGroup
             workout.exercises.append(entry)
             for (setIndex, sourceSet) in sourceEntry.completedSets.enumerated() {
-                let set = SetEntry(order: setIndex, weightKg: sourceSet.weightKg, reps: sourceSet.reps)
-                set.kind = sourceSet.kind
-                set.durationSeconds = sourceSet.durationSeconds
+                let value = shaped(sourceSet.value, exercise: exercise, in: workout)
+                let set = SetEntry(order: setIndex, weightKg: value.weightKg, reps: value.reps)
+                set.kind = value.kind
+                set.durationSeconds = value.durationSeconds
                 context.insert(set)
                 entry.sets.append(set)
             }
@@ -100,19 +101,32 @@ enum WorkoutFactory {
             let count = max(planned.sets.count, 1)
             for index in 0..<count {
                 let plan = index < planned.sets.count ? planned.sets[index] : nil
+                // A plan written before the exercise was timed has reps but no hold; pairing them with
+                // history's seconds would ask for 12 × 60 s planks, so its numbers give way to history.
+                let isStale = section == .gym && exercise.tracking == .duration && plan?.durationSeconds == nil
+                let numbers = isStale ? nil : plan
                 let fallback = exercise.progressionPrefill(index: index, history: history, currentLast: nil)
-                let set = SetEntry(
-                    order: index,
-                    weightKg: plan?.weightKg ?? fallback?.weightKg ?? 0,
-                    reps: plan?.reps ?? fallback?.reps ?? 0
-                )
-                set.kind = plan?.kind ?? fallback?.kind ?? .normal
-                set.durationSeconds = plan?.durationSeconds ?? fallback?.durationSeconds
+                let value = shaped(SetValue(
+                    weightKg: numbers?.weightKg ?? fallback?.weightKg ?? 0,
+                    reps: numbers?.reps ?? fallback?.reps ?? 0,
+                    kind: plan?.kind ?? fallback?.kind ?? .normal,
+                    durationSeconds: numbers?.durationSeconds ?? fallback?.durationSeconds
+                ), exercise: exercise, in: workout)
+                let set = SetEntry(order: index, weightKg: value.weightKg, reps: value.reps)
+                set.kind = value.kind
+                set.durationSeconds = value.durationSeconds
                 context.insert(set)
                 entry.sets.append(set)
             }
         }
         try? context.save()
         return workout
+    }
+
+    /// A routine or past workout written before the exercise's type was chosen still starts in
+    /// that type. Gym only, like `ActiveWorkoutModel.shaped`: a Kineto dose stays as prescribed.
+    private static func shaped(_ value: SetValue, exercise: Exercise, in workout: Workout) -> SetValue {
+        guard workout.section == .gym else { return value }
+        return exercise.shaped(value, history: exercise.sessions(excluding: workout, section: .gym)) ?? value
     }
 }

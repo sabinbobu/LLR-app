@@ -20,6 +20,8 @@ final class Exercise {
     var progressionRuleRaw: String = ""
     /// nil = the smallest step the kit usually offers.
     var progressionStepKg: Double?
+    /// A `TrackingType` raw value; "" = never chosen, so the sets decide as they did before the choice existed.
+    var trackingRaw: String = ""
     /// Which picker a custom exercise lives in. Built-ins stay "gym": Kineto's own entries resolve
     /// through `KinetoCatalog` by name, so only user-made Kineto exercises need this.
     var sectionRaw: String = "gym"

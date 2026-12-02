@@ -39,6 +39,7 @@ Logging a set must take at most 2 taps mid-workout. Every design decision is jud
   - Weekly Volume: hard sets per muscle per week (secondary muscles count half) against a cited 10–20 set zone (`LLR/Logic/WeeklyVolume.swift`)
 - Session categories (Push / Pull / Legs / Yoga): a colour label on workouts and routines, inherited when a workout starts from a routine and editable afterwards. Label only: it never affects history scoping, prefill, PRs or Weekly Volume. Stored as `categoryRaw` on `Workout` and `Routine` (additive, default empty).
 - Run tracking ("Add Run"): log a run with distance (km) and time; the app estimates its effect on overall body exhaustion and per-muscle exhaustion (`LLR/Logic/RunLoad.swift`, a heuristic like muscle recovery) and feeds legs/core into Muscle Recovery. A run is a `Workout` with `sectionRaw` "run", no exercises, and an optional `distanceKm`, so it appears in Home/Profile history, the calendar and the streak. Runs never count as sets in Weekly Volume. Not part of the Strong CSV export (`LLR/Run/`, `LLR/Logic/RunStats.swift`).
+- Per-exercise tracking type (Weight & Reps / Reps Only / Duration): a "Tracking" dropdown on each gym exercise card and a picker in the custom-exercise editor (`LLR/Logic/TrackingType.swift`, `LLR/Workout/TrackingMenu.swift`). Stored as `trackingRaw` on `Exercise`; "" = never chosen, so the sets decide as before. Gym sets are shaped to the choice wherever they are created (add, Add Set, swap, routine start, copy workout); Kineto doses are never reshaped. Duration reuses the existing reps × hold sets; Reps Only stores weight 0 and hides the weight column.
 - Fuel (4th tab, `LLR/Fuel/`): manual calorie/macro entry (the + button's first choice, no key or network needed) and food logging on any past day (a calendar jump, and a date and time on every add and edit; never in the future) with daily calorie/macro targets (Mifflin-St Jeor + goal, protein 1.6 g/kg, all overridable). Optional AI estimates from a photo or description via free OpenRouter vision models, using the user's own key (Keychain). Photo estimates go through an ingredient-correction step first. AI output is always an editable draft; nothing saves without review.
 
 ## Non-goals (do not build in v1)
@@ -53,7 +54,7 @@ Accounts, cloud sync, social features (leaderboards, friend comparisons), AI coa
 
 ## Data model (SwiftData)
 All 11 `@Model` classes are listed in `LLR/Models/Persistence.swift`; a type missing there is not stored.
-- `Exercise` (`Exercise.swift`): id, name, muscleGroup, isCustom, restSeconds?, equipment, secondaryMuscles, instructions, repRangeMin/Max?, `sectionRaw` ("gym" | "kineto"), `kineto*` fields (all optional), personalNotes, `media` (cascade), `usages`
+- `Exercise` (`Exercise.swift`): id, name, muscleGroup, isCustom, restSeconds?, equipment, secondaryMuscles, instructions, trackingRaw, repRangeMin/Max?, `sectionRaw` ("gym" | "kineto"), `kineto*` fields (all optional), personalNotes, `media` (cascade), `usages`
 - `Workout`: id, startedAt, endedAt?, notes, name, `sectionRaw`, `categoryRaw`, `distanceKm?` (runs), exercises (cascade)
 - `WorkoutExercise`: workout, exercise, order, sets (cascade)
 - `SetEntry`: workoutExercise, order, weightKg, reps, completedAt?, kindRaw, durationSeconds?
