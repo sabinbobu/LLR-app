@@ -76,9 +76,11 @@ struct ExerciseLogCard: View {
             // Rest and progression shape the next session, not one already done. Holds only
             // progress on their own in the gym: a Kineto dose is the physiotherapist's call.
             if let exercise = entry.exercise, !model.isHistory {
-                // Rest is stored on the exercise, which Kineto shares with the gym (Plank, Glute Bridge…);
-                // setting it here would change the gym rest too, the leak WorkoutFactory guards against.
+                // Rest and tracking are stored on the exercise, which Kineto shares with the gym (Plank,
+                // Glute Bridge…); setting them here would change the gym's too, the leak WorkoutFactory
+                // guards against. A Kineto dose already says whether a set is a hold.
                 if model.workout.section == .gym {
+                    TrackingMenu(entry: entry, model: model)
                     restMenu(for: exercise)
                 }
                 if !entry.isDurationBased || entry.workout?.section == .gym {
@@ -87,13 +89,13 @@ struct ExerciseLogCard: View {
             }
 
             VStack(spacing: 0) {
-                header
+                let tracking = entry.tracking
+                header(tracking)
                 let sets = entry.orderedSets
                 let labels = SetKind.labels(for: sets.map(\.kind))
                 let records = entry.recordKinds()
-                let isDurationBased = entry.isDurationBased
                 ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
-                    if isDurationBased {
+                    if tracking == .duration {
                         HoldSetRowView(
                             entry: set,
                             label: labels[index],
@@ -111,6 +113,7 @@ struct ExerciseLogCard: View {
                             entry: set,
                             label: labels[index],
                             unit: unit,
+                            showsWeight: tracking == .weightReps,
                             effortScale: effortScale,
                             isStriped: index.isMultiple(of: 2),
                             isRecord: !records[index].isEmpty
@@ -118,7 +121,9 @@ struct ExerciseLogCard: View {
                             model.toggle(set)
                         }
                         .contextMenu {
-                            Button("Plate Calculator", systemImage: "circle.grid.2x1") { plateTargetKg = set.weightKg }
+                            if tracking == .weightReps {
+                                Button("Plate Calculator", systemImage: "circle.grid.2x1") { plateTargetKg = set.weightKg }
+                            }
                             Button("Duplicate Set", systemImage: "plus.square.on.square") { model.duplicate(set) }
                             Button("Delete Set", systemImage: "trash", role: .destructive) { model.delete(set) }
                         }
@@ -175,14 +180,16 @@ struct ExerciseLogCard: View {
         }
     }
 
-    private var header: some View {
+    private func header(_ tracking: TrackingType) -> some View {
         HStack {
             Text("SET").frame(width: 56)
-            if entry.isDurationBased {
+            if tracking == .duration {
                 Text("REPS").frame(maxWidth: .infinity)
                 Text("HOLD").frame(maxWidth: .infinity)
             } else {
-                Text(unit.rawValue.uppercased()).frame(maxWidth: .infinity)
+                if tracking == .weightReps {
+                    Text(unit.rawValue.uppercased()).frame(maxWidth: .infinity)
+                }
                 Text("REPS").frame(maxWidth: .infinity)
                 if effortScale != .off {
                     Text(effortScale.title).frame(width: EffortChip.width)

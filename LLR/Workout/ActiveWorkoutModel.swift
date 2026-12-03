@@ -46,7 +46,9 @@ final class ActiveWorkoutModel {
         entry.exercise = exercise
         workout.exercises.append(entry)
         let history = history(for: exercise)
-        if let timed = TimedWarmup.prefill(muscleGroup: exercise.muscleGroup, name: exercise.name, history: history, isFirstInWorkout: isFirst) {
+        // Choosing another type is the user saying how this one is logged, warm-up or not.
+        if (exercise.tracking ?? .duration) == .duration,
+           let timed = TimedWarmup.prefill(muscleGroup: exercise.muscleGroup, name: exercise.name, history: history, isFirstInWorkout: isFirst) {
             appendSet(to: entry, prefill: timed)
             syncLockScreen()
             return
@@ -83,6 +85,7 @@ final class ActiveWorkoutModel {
 
     func appendSet(to entry: WorkoutExercise, prefill: SetValue?) {
         guard let context else { return }
+        let prefill = shaped(prefill, for: entry.exercise)
         let set = SetEntry(
             order: (entry.sets.map(\.order).max() ?? -1) + 1,
             weightKg: prefill?.weightKg ?? 0,
@@ -92,6 +95,12 @@ final class ActiveWorkoutModel {
         set.durationSeconds = prefill?.durationSeconds
         context.insert(set)
         entry.sets.append(set)
+    }
+
+    /// A Kineto dose is the physiotherapist's call, so only gym sets take the exercise's chosen type.
+    func shaped(_ prefill: SetValue?, for exercise: Exercise?) -> SetValue? {
+        guard workout.section == .gym, let exercise else { return prefill }
+        return exercise.shaped(prefill, history: history(for: exercise))
     }
 
     /// Returns false when the set can't be completed (no reps), so the row can signal it.

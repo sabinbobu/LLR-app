@@ -6,6 +6,8 @@ struct SetRowView: View {
     let entry: SetEntry
     let label: String
     let unit: WeightUnit
+    /// Off for a Reps Only exercise, whose sets carry no load.
+    var showsWeight = true
     var effortScale: EffortScale = .off
     let isStriped: Bool
     let isRecord: Bool
@@ -45,10 +47,12 @@ struct SetRowView: View {
                     .contentShape(Rectangle())
             }
             .animation(.bouncy, value: isRecord)
-            TextField(entry.weightKg > 0 ? unit.format(kg: entry.weightKg) : "-", text: $weightText)
-                .keyboardType(.decimalPad)
-                .focused($focus, equals: .weight)
-                .frame(maxWidth: .infinity)
+            if showsWeight {
+                TextField(entry.weightKg > 0 ? unit.format(kg: entry.weightKg) : "-", text: $weightText)
+                    .keyboardType(.decimalPad)
+                    .focused($focus, equals: .weight)
+                    .frame(maxWidth: .infinity)
+            }
             TextField(entry.reps > 0 ? "\(entry.reps)" : "-", text: $repsText)
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .reps)

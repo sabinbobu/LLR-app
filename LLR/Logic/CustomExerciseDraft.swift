@@ -27,6 +27,8 @@ struct CustomExerciseDraft: Equatable {
     var restSeconds: Int?
     // Gym only.
     var repRange: ClosedRange<Int>?
+    /// nil = never chosen; see `tracking` for what the editor shows.
+    var trackingChoice: TrackingType?
     // Kineto only.
     var kinetoCategory: KinetoCatalog.Category = .stability
     var kinetoDirection: KinetoCatalog.Direction = .neutral
@@ -51,6 +53,7 @@ struct CustomExerciseDraft: Equatable {
         equipment = exercise.equipment
         restSeconds = exercise.restSeconds
         repRange = exercise.repRange
+        trackingChoice = exercise.tracking
         kinetoCategory = exercise.kinetoCategoryRaw.flatMap(KinetoCatalog.Category.init) ?? .stability
         kinetoDirection = exercise.kinetoDirectionRaw.flatMap(KinetoCatalog.Direction.init) ?? .neutral
         kinetoLevels = exercise.kinetoLevels
@@ -60,6 +63,12 @@ struct CustomExerciseDraft: Equatable {
     }
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Shows what an untouched exercise already logs as; only picking one stores a choice.
+    var tracking: TrackingType {
+        get { trackingChoice ?? .automatic(muscleGroup: muscleGroup, name: trimmedName) }
+        set { trackingChoice = newValue }
+    }
 
     /// Names must be unique: `RoutineLibrary.exercisesByName` prefers a built-in on a clash, so a
     /// duplicate would silently log against the wrong exercise.
@@ -88,6 +97,7 @@ struct CustomExerciseDraft: Equatable {
         switch section {
         case .gym:
             exercise.repRange = repRange
+            if let trackingChoice { exercise.setTracking(trackingChoice) }
         case .kineto:
             exercise.kinetoCategoryRaw = kinetoCategory.rawValue
             exercise.kinetoDirectionRaw = kinetoDirection.rawValue
