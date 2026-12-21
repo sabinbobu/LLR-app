@@ -73,6 +73,8 @@ actor GarminClient {
         request.setValue("ApiKey \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("*/*", forHTTPHeaderField: "Accept")
         let (data, response) = try await send(request)
+        // The key can be replaced or removed meanwhile; saving this token would keep reading the old account.
+        guard credentials.value(GarminKeychain.keyAccount) == key else { throw CancellationError() }
         switch response.statusCode {
         case 200..<300: break
         case 401, 403: throw GarminError.badKey

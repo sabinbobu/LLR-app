@@ -120,6 +120,25 @@ final class GarminClientTests: XCTestCase {
         XCTAssertFalse("\(data.allHTTPHeaderFields ?? [:])".contains("secret-key"))
     }
 
+    func testATokenForAKeyChangedMeanwhileIsNotKept() async {
+        for newKey in ["other-key", ""] {
+            let clock = StubClock(), credentials = StubCredentials(key: "old-key")
+            let server = StubGarmin(clock: clock, replies: [.init(200)], tokenStatus: 200)
+            let client = GarminClient(credentials: credentials, transport: { request in
+                credentials.set(newKey, for: GarminKeychain.keyAccount)
+                return try server.respond(to: request)
+            }, now: { clock.now }, sleep: { clock.sleep($0) })
+            do {
+                _ = try await client.json(.heartRate("2026-12-02"))
+                XCTFail("expected a cancellation")
+            } catch {
+                XCTAssertTrue(error is CancellationError, "\(error)")
+            }
+            XCTAssertNil(credentials.value(GarminKeychain.tokenAccount))
+            XCTAssertTrue(server.requests.isEmpty, "the old account must not be read")
+        }
+    }
+
     func testMalformedTokenIsRejected() {
         XCTAssertThrowsError(try GarminToken(jwt: "nope"))
         XCTAssertThrowsError(try GarminToken(jwt: "a.b.c"))
