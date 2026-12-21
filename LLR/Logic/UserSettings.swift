@@ -24,6 +24,7 @@ enum StorageKey {
     static let kinetoPainRule = "kinetoPainRule"
     static let displayName = "displayName"
     static let fuelModel = "fuelModel"
+    static let pulseAI = "pulseAI"
     static let fuelActivity = "fuelActivity"
     // 0 = no override; the auto target applies.
     static let fuelKcalOverride = "fuelKcalOverride"
