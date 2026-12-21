@@ -78,6 +78,16 @@ final class PulseMetricsTests: XCTestCase {
         XCTAssertNil(metrics[99])
     }
 
+    func testAHeartRateOfZeroIsNoReading() {
+        var archive = PulseArchive()
+        for d in 100..<140 { archive.days[d] = PulseDay(day: d, restingHr: d == 139 ? 0 : 50) }
+        archive.activities["a"] = activity("a", day: 139, average: 150, max: 190)
+        archive.activities["b"] = activity("b", day: 120, average: 0, max: 190)
+        let metrics = PulseMetrics.compute(archive, today: 139)
+        XCTAssertEqual(metrics.sessionLoads, [:])
+        XCTAssertEqual(metrics[139]?.load.load, 0)
+    }
+
     func testAnEmptyArchiveHasNoMetrics() {
         XCTAssertEqual(PulseMetrics.compute(PulseArchive(), today: 100), PulseMetrics())
     }

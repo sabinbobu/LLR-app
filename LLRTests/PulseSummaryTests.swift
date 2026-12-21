@@ -62,6 +62,26 @@ final class PulseSummaryTests: XCTestCase {
         XCTAssertEqual(signal(.load, summary).detail, "7 of 28 days")
     }
 
+    func testNoVerdictUnder21Nights() {
+        for (nights, title) in [(7, "Learning your normal"), (20, "Learning your normal"), (21, "One thing to watch")] {
+            var archive = steady(days: nights - 1)
+            for d in today - 2...today { archive.nights[d]?.minutes = 380 }
+            let summary = summarise(archive)
+            XCTAssertEqual(summary.title, title, "\(nights) nights")
+            XCTAssertEqual(signal(.sleep, summary).state, .watch)
+        }
+    }
+
+    func testRowsWithoutAMeasurementAreNotRecentData() {
+        var archive = steady()
+        for d in today - 4...today {
+            archive.days[d]?.restingHr = nil
+            archive.hrv[d]?.lastNight = nil
+            archive.nights[d]?.minutes = nil
+        }
+        XCTAssertEqual(summarise(archive).title, "No recent data")
+    }
+
     func testOldDataIsNotPassedOffAsToday() {
         let archive = steady()
         let summary = PulseSummary(archive: archive, metrics: .compute(archive, today: today + 9), today: today + 9)

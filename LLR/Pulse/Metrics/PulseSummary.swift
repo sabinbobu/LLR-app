@@ -38,17 +38,20 @@ struct PulseSummary: Equatable {
 
         let watched = signals.filter { $0.state == .watch }
         let good = signals.filter { $0.state == .good }
-        let newest = [archive.days.values.filter { $0.restingHr != nil }.map(\.day).max(),
-                      archive.nights.keys.max(), archive.hrv.keys.max()].compactMap { $0 }.max()
-        if let newest, newest < today - 1 {
+        // A row can exist without a measurement; only days with one count as history.
+        let recorded = Set(archive.days.filter { $0.value.restingHr != nil }.keys)
+            .union(archive.nights.filter { $0.value.minutes != nil }.keys)
+            .union(archive.hrv.filter { $0.value.lastNight != nil }.keys)
+        let hasHistory = recorded.count >= PulseBaselines.minimumDays
+        if let newest = recorded.max(), newest < today - 1 {
             state = .learning
             title = "No recent data"
             detail = "Your last night on record is \(PulseDate.date(newest).formatted(.dateTime.day().month(.wide))). Wear the watch overnight and sync it with Garmin Connect."
-        } else if watched.count >= 2 {
+        } else if hasHistory, watched.count >= 2 {
             state = .watch
             title = "Take it easier today"
             detail = watched.map { Self.reason($0.kind) }.joined(separator: " ")
-        } else if let one = watched.first {
+        } else if hasHistory, let one = watched.first {
             state = .watch
             title = "One thing to watch"
             detail = Self.reason(one.kind)
