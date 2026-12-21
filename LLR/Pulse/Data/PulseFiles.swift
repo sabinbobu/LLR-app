@@ -38,6 +38,16 @@ struct PulseFiles: Sendable {
         }
     }
 
+    func heartRate(on day: Int) -> Data? { try? Data(contentsOf: heartRateURL(day)) }
+
+    func saveHeartRate(_ body: Data, on day: Int) throws {
+        try prepare(folder)
+        try FileManager.default.createDirectory(at: heartRateURL(day).deletingLastPathComponent(), withIntermediateDirectories: true)
+        try body.write(to: heartRateURL(day), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    private func heartRateURL(_ day: Int) -> URL { folder.appending(path: "heartrate/\(day).json") }
+
     func replay(into archive: inout PulseArchive) {
         for stream in PulseStream.allCases {
             for block in contents(rawFolder.appending(path: stream.rawValue)) {

@@ -57,6 +57,11 @@ struct PulseActivity: Codable, Equatable, Identifiable {
     var end: Date { start.addingTimeInterval(seconds ?? 0) }
 }
 
+struct PulseHeartSample: Equatable {
+    let time: Date
+    let bpm: Int
+}
+
 struct PulseVo2: Codable, Equatable {
     let day: Int
     let sport: String

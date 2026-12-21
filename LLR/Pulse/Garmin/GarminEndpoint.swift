@@ -24,6 +24,10 @@ struct GarminEndpoint: Equatable {
         .init(path: "/metrics-service/metrics/maxmet/daily/\(start)/\(end)")
     }
 
+    static func heartRate(_ date: String) -> Self {
+        .init(path: "/wellness-service/wellness/dailyHeartRate", query: [.init(name: "date", value: date)])
+    }
+
     static func activities(_ start: String, _ end: String, offset: Int, limit: Int) -> Self {
         .init(path: "/activitylist-service/activities/search/activities",
               query: [.init(name: "start", value: "\(offset)"), .init(name: "limit", value: "\(limit)")] + range(start, end))
