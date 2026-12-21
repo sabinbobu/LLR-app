@@ -5,7 +5,14 @@ import SwiftData
 /// must write to the same store and see each other's changes.
 @MainActor
 enum Persistence {
-    static let container: ModelContainer = open(ModelConfiguration())
+    static let container: ModelContainer = {
+        let configuration = ModelConfiguration()
+        // iOS may start the app in the background after a restart, before the first unlock, when the
+        // store is still encrypted. Carrying on would set good history aside as corrupt, or leave an
+        // empty app in memory for the user to log into. Nothing can run yet, so let the next launch do it.
+        if isLocked(configuration.url) { exit(0) }
+        return open(configuration)
+    }()
 
     private static func make(_ configuration: ModelConfiguration) throws -> ModelContainer {
         try ModelContainer(
@@ -14,6 +21,17 @@ enum Persistence {
             BodyMeasurement.self, ProgressPhoto.self, FoodEntry.self, ExerciseMedia.self,
             configurations: configuration
         )
+    }
+
+    /// Refused permission says nothing about the contents, unlike a store that reads but won't open.
+    /// Call only before the store is open: closing any descriptor to it drops SQLite's file locks.
+    static func isLocked(_ storeURL: URL) -> Bool {
+        let descriptor = Darwin.open(storeURL.path(percentEncoded: false), O_RDONLY)
+        guard descriptor < 0 else {
+            close(descriptor)
+            return false
+        }
+        return errno == EPERM || errno == EACCES
     }
 
     /// A store that won't open must not brick the app on every launch. The unreadable files are set

@@ -42,6 +42,18 @@ final class PersistenceRecoveryTests: XCTestCase {
         XCTAssertTrue(leftovers.contains { $0.hasPrefix("test.store.corrupt-") }, "the bad file must be kept for recovery: \(leftovers)")
     }
 
+    /// Before the first unlock iOS refuses to read the store. File permissions stand in for that here.
+    func testOnlyAStoreThatMayNotBeReadCountsAsLocked() throws {
+        let storeURL = dir.appending(path: "test.store")
+        XCTAssertFalse(Persistence.isLocked(storeURL), "a new install has no store yet")
+
+        try Data("not a sqlite database".utf8).write(to: storeURL)
+        XCTAssertFalse(Persistence.isLocked(storeURL), "a corrupt store must still be set aside")
+
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: storeURL.path(percentEncoded: false))
+        XCTAssertTrue(Persistence.isLocked(storeURL))
+    }
+
     /// `legacy-pre-fuel.store` was written by the code at commit 1ba2d27 (before PRs #12-#15), so
     /// this opens a genuine old on-disk store with today's schema.
     func testStoreWrittenBeforeFuelAndMediaMigratesWithItsData() throws {
