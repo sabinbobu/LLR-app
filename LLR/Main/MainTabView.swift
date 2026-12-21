@@ -14,6 +14,7 @@ struct MainTabView: View {
             switch tab {
             case .home: HomeView()
             case .workout: WorkoutTabView()
+            case .pulse: PulseView()
             case .fuel: FuelView()
             case .profile: ProfileView()
             }

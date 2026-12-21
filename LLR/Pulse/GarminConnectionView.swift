@@ -33,16 +33,19 @@ struct GarminConnectionView: View {
         .navigationTitle("Garmin")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Disconnect Garmin?", isPresented: $confirmingDisconnect, titleVisibility: .visible) {
-            Button("Disconnect", role: .destructive) { key = "" }
+            Button("Disconnect", role: .destructive) {
+                Task {
+                    await PulseModel.shared.disconnect()
+                    key = ""
+                }
+            }
         } message: {
-            Text("Removes the key from this iPhone. The key itself stays valid until you delete it in Garmin Connect.")
+            Text("Removes the key and your Garmin data from this iPhone. The key itself stays valid until you delete it in Garmin Connect.")
         }
     }
 
     private func save(_ value: String) {
-        KeychainStore.set(value.trimmingCharacters(in: .whitespacesAndNewlines), for: GarminKeychain.keyAccount)
-        // A token from the old key would keep working and hide that the new key is wrong.
-        KeychainStore.delete(GarminKeychain.tokenAccount)
+        PulseModel.shared.keyChanged(value.trimmingCharacters(in: .whitespacesAndNewlines))
         status = nil
     }
 
