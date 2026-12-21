@@ -8,7 +8,11 @@ struct GarminEndpoint: Equatable {
     let path: String
     var query: [URLQueryItem] = []
 
-    var url: URL { Self.base.appending(path: path).appending(queryItems: query) }
+    var url: URL {
+        let url = Self.base.appending(path: path)
+        // Appending an empty list leaves a trailing "?", which Garmin-mcp's working requests don't have.
+        return query.isEmpty ? url : url.appending(queryItems: query)
+    }
 
     static func dailySummaries(_ start: String, _ end: String) -> Self {
         .init(path: "/usersummary-service/v2/dailysummaries", query: range(start, end))

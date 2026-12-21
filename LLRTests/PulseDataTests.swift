@@ -69,6 +69,13 @@ final class PulseParserTests: XCTestCase {
         XCTAssertEqual(rows, [PulseDay(day: day("2026-03-02"))])
     }
 
+    func testNegativeSentinelsAreGaps() {
+        let rows = PulseParser.days(Data(#"{"data":[{"calendarDate":"2026-03-02","movement":{"steps":{"value":0}},"stress":{"avgLevel":-1},"bodyBattery":{"maxValue":-2}}]}"#.utf8))
+        XCTAssertEqual(rows, [PulseDay(day: day("2026-03-02"), steps: 0)])
+        let samples = PulseParser.heartRate(Data(#"{"heartRateValues":[[1772409600000,-1],[1772409720000,null],[1772409840000,61]]}"#.utf8))
+        XCTAssertEqual(samples.map(\.bpm), [61])
+    }
+
     func testDatesRoundTripAndKnowTheirWeekday() {
         for text in ["1970-01-01", "2024-02-29", "2026-12-21", "2026-03-29"] { XCTAssertEqual(PulseDate.string(day(text)), text) }
         XCTAssertNil(PulseDate.number("2026-1-1"))
