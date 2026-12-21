@@ -55,7 +55,7 @@ struct MuscleRecoveryView: View {
                 Image(systemName: "info.circle")
             }
         }
-        .sheet(isPresented: $showingInfo) { infoSheet }
+        .sheet(isPresented: $showingInfo) { infoSheet.outsideTabBar() }
     }
 
     private func row(_ status: MuscleRecovery.Status) -> some View {

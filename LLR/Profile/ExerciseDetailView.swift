@@ -60,7 +60,7 @@ struct ExerciseDetailView: View {
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
         }
-        .sheet(isPresented: $editing) { ExerciseEditorView(editing: exercise) }
+        .sheet(isPresented: $editing) { ExerciseEditorView(editing: exercise).outsideTabBar() }
     }
 
     private var header: some View {

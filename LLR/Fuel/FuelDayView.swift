@@ -29,7 +29,7 @@ struct FuelDayView: View {
                 }
             }
         }
-        .sheet(item: $editing) { FoodEditView(entry: $0) }
+        .sheet(item: $editing) { FoodEditView(entry: $0).outsideTabBar() }
     }
 
     private var summaryCard: some View {

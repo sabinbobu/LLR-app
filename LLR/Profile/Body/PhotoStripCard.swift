@@ -28,6 +28,7 @@ struct PhotoStripCard: View {
                         }
                     }
                 }
+                .ignoresTabBarMargin()
                 if photos.count >= 2 {
                     NavigationLink {
                         PhotoCompareView(photos: photos, trend: trend)
