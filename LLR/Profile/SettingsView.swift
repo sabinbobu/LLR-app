@@ -50,6 +50,11 @@ struct SettingsView: View {
                 }
                 Section("Data") {
                     NavigationLink {
+                        GarminConnectionView()
+                    } label: {
+                        Label("Garmin", systemImage: "applewatch")
+                    }
+                    NavigationLink {
                         DataTransferView()
                     } label: {
                         Label("Import & Export", systemImage: "arrow.up.arrow.down")

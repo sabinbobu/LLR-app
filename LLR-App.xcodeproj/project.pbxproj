@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F3E758C2CEF3CE2CF0030C45 /* TrackingTypeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1144C5262DCF0C746357E34 /* TrackingTypeTests.swift */; };
-		DC4A4C27357F7869C7A95C8C /* TrackingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69229127062A8951C08DB38 /* TrackingMenu.swift */; };
-		7BF9FF351D7A70C6EACF91D5 /* TrackingType.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF1C807A4176BABF9B33C52E /* TrackingType.swift */; };
 		0013487A372A08F7E03B7512 /* Theme+ProfileCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15208E2422EAD6246D0990EB /* Theme+ProfileCard.swift */; };
 		0061E0EC6013DFF44026B052 /* RoutineDeleter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDDD8CF8E3CE9C8A09F57D9 /* RoutineDeleter.swift */; };
 		02CF0BAD2DC0D02AF5DB71A3 /* FinishCheckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23BF4765775CF96B501DA8E4 /* FinishCheckTests.swift */; };
@@ -40,6 +37,7 @@
 		15B48508269887F8A0392D27 /* OpenGymPortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022D96219F2D5C60F1B3A823 /* OpenGymPortTests.swift */; };
 		1629B7EF09F65E65ACC771F9 /* WorkoutText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1525A63C5961E85C3349F984 /* WorkoutText.swift */; };
 		162AA2A26185AF908F9EA5A3 /* StatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779208A275FACDA6405F40FD /* StatsTests.swift */; };
+		1700265F2799CB65A4FFF193 /* GarminEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43103AF9B93B72608AAF32D4 /* GarminEndpoint.swift */; };
 		170DFFB00DDFBE1795D92F33 /* FoodAnalysis+Identify.swift in Sources */ = {isa = PBXBuildFile; fileRef = C783D5EBCDF69B5B88AFAF22 /* FoodAnalysis+Identify.swift */; };
 		17E2E4E4A4005B273A0FA696 /* ProfileStatsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC7DDCA420638ECA6224B4B /* ProfileStatsRow.swift */; };
 		1809EE4B187E1D2E09E2198E /* WeeklyVolumeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F2A79EF1A639365EE0917CC /* WeeklyVolumeView.swift */; };
@@ -72,6 +70,7 @@
 		2AF4D28E54371EC25A76CC8B /* RoutineExerciseEditorCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588044D9F14AB050F4BCC5A0 /* RoutineExerciseEditorCard.swift */; };
 		2B7AD4BE861793DA8B9164F9 /* ExerciseNoteEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96098B312B6C96237211C8BE /* ExerciseNoteEditor.swift */; };
 		2F045D28A508974A15A205DF /* MeasurementModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C52E18DFD2C1B264E240F02 /* MeasurementModelsTests.swift */; };
+		2F977795F939142E64235DAD /* GarminClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F37BEB46B34DDAA39E653B8 /* GarminClientTests.swift */; };
 		300AC9F71891AA150165752F /* RecoveryEntriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC5EDBDA5272BA60254E066 /* RecoveryEntriesTests.swift */; };
 		307BF5515B7EA40A691B6FEE /* ActiveWorkoutModel+Reorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4A564CC7F1ADDED12FF5AF /* ActiveWorkoutModel+Reorder.swift */; };
 		315BB6320A685203E759BE6A /* rest-tick.wav in Resources */ = {isa = PBXBuildFile; fileRef = E44AAAAC2A2A44A988D2AE68 /* rest-tick.wav */; };
@@ -140,6 +139,7 @@
 		5FC45BDBD5ACC24D7BB9AA20 /* QuickLogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC7C185EE28E10DD642C061 /* QuickLogSheet.swift */; };
 		606829999012E91AC43A20B9 /* WorkoutInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC6602D5B0A26B18FD2E77D /* WorkoutInsights.swift */; };
 		6122F89620FB403AADFAC4F3 /* WorkoutSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F09A77162C9A40C177067B6 /* WorkoutSummaryView.swift */; };
+		6193C710E67A3D4B5B2C5D33 /* TrackingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0721D664E1CFFE47FB853DD /* TrackingMenu.swift */; };
 		62244F5510CF936538E2699D /* ExerciseFavourites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB1FBF4F51B2D4C259596C1 /* ExerciseFavourites.swift */; };
 		6512E4E855881275AA0F3D47 /* WeeklyVolumeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B65406BB6791E2E3AF75301 /* WeeklyVolumeTests.swift */; };
 		658C29F3C2427BCAFF8F0485 /* Effort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C06C2223F4CEFC9D3D074A5 /* Effort.swift */; };
@@ -200,6 +200,7 @@
 		8990945BFBA6E993DCA74376 /* OneRepMaxFormulaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28FE5E944C7B9CDD69D0D34D /* OneRepMaxFormulaTests.swift */; };
 		89CB76B1FB886DE1CA402EA6 /* BodyComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AD97450DD33F527BB84B372 /* BodyComposition.swift */; };
 		8AB42A172D9BA14BBCF92A8E /* SwipeToDelete.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A47A2920A92CE467B21DAA0 /* SwipeToDelete.swift */; };
+		8B1C9161A0BE930888BDB92D /* TrackingType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F93FB4984D6313C2AC7701 /* TrackingType.swift */; };
 		8B2851D2E3A25E7F257A85E5 /* PainCheckInSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2D9F2C52242FC63C2AA8A7 /* PainCheckInSheet.swift */; };
 		8B727A305D04B0688E474DA1 /* SetCopyUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F85B390A37C71BED8C585B /* SetCopyUndoTests.swift */; };
 		8BB5D6E0D83A62B2EC852412 /* FoodEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6293CA5A344B3EC6A4AA70 /* FoodEditView.swift */; };
@@ -222,6 +223,7 @@
 		9849D83EEF6F1B4E311C9FA4 /* OnboardingScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 391AF7B08393669B226BDAA5 /* OnboardingScaffold.swift */; };
 		985EB399621B75713332B9EA /* ProgressionReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = E871907FBB3ECD0A39F03620 /* ProgressionReason.swift */; };
 		98D270E818879EA7106677F2 /* CustomExerciseDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECE51F09E57BF423FC842B6E /* CustomExerciseDraft.swift */; };
+		99A4823B46A784E850102DCC /* GarminError.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF8FBDAFA6DCC9F3E459E12D /* GarminError.swift */; };
 		99D1EB5B3DF2BA0660A45EC4 /* KinetoCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25068E311D01EBA5EC9E375E /* KinetoCatalogView.swift */; };
 		9A56121706E884C8BF88441E /* PersistenceRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DEB96AF13D786549621F252 /* PersistenceRecoveryTests.swift */; };
 		9A880473CDC14B68F1369EAB /* ExerciseLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E74BF2F9AE4A163B69E3C6 /* ExerciseLibraryTests.swift */; };
@@ -300,14 +302,17 @@
 		D50B39B4479289D6E6166238 /* FuelDayPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE71D6951403D7A191940367 /* FuelDayPickerSheet.swift */; };
 		D5147487FB34FA57450064A1 /* LLRWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9458FC2A1E77371F33283BCE /* LLRWidgetsBundle.swift */; };
 		D5265DF92039E5452FD86152 /* RedFlagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A37F37579E8642EE8C474A /* RedFlagsView.swift */; };
+		D7E501C7A408413F17E0ABAD /* TrackingTypeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA92274260991D71C027D17D /* TrackingTypeTests.swift */; };
 		D8B4439AB5F8E3C2AD9D2118 /* PainCheckOutSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E566A98B3EDDCF017D9F90 /* PainCheckOutSheet.swift */; };
 		D8D75E4465D15073F0EA3F3C /* HistoryRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A6C66306144C70CE47C21D /* HistoryRouting.swift */; };
 		D932661B98C680BD65B2CF50 /* ActiveWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0C2B1424A4FB7D0DE99C64 /* ActiveWorkoutView.swift */; };
 		DADCCF6AB9B47FC67375B54B /* ExerciseMediaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8651AEFDBFD6BB23AF3043E5 /* ExerciseMediaStore.swift */; };
+		DE406AB8AAAD6160A6714E5E /* GarminConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E876A8E2292B10387B9EE72 /* GarminConnectionView.swift */; };
 		DF2206A7FE04D5C48187A2F4 /* RoutineListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3E80FDE5AA008EDB453204 /* RoutineListView.swift */; };
 		E173CF6AB64357C54599A4B6 /* HoldSetRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4D7844B4D7FC742522330AE /* HoldSetRowView.swift */; };
 		E2F99A358055D6F05664F287 /* WorkoutCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4774624B748787045D27A0F9 /* WorkoutCalendarView.swift */; };
 		E304B9B0736D29E6B92BA259 /* Equipment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04518448A938652FB5FFAB9F /* Equipment.swift */; };
+		E38F89C34C74294F9AF20C8D /* GarminToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3913259D6F6B96C634819C /* GarminToken.swift */; };
 		E4CC74C53CA650FDE99B7899 /* FuelDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7294CB6FBE773B76EF6CBE5 /* FuelDayView.swift */; };
 		E4D57829A6A9B8A4418C3E9F /* FoodAccuracyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354AB5A884EB726A67DCD9F6 /* FoodAccuracyTests.swift */; };
 		E542CC37C45270B6A9093DC3 /* ProgramCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90AFC12703C6CAED428D2687 /* ProgramCard.swift */; };
@@ -351,6 +356,7 @@
 		FA473C2F3716B79D4817A5F1 /* TimedWarmup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7433FC16C2B8BDA2E669E363 /* TimedWarmup.swift */; };
 		FA87DA030347469DBBC10A5C /* EffortStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DA7A635D51072D7A9E3FA9 /* EffortStatsTests.swift */; };
 		FB5D4ED1E37636B880527822 /* ProgressMockup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C5940A5EB9F4BB0E4B4DD46 /* ProgressMockup.swift */; };
+		FB6D7A2423E9CD3D5F905F8E /* GarminClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73B024CD93CA88D3401F404 /* GarminClient.swift */; };
 		FC4908105D23424DD1C41021 /* WorkoutRecapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3700D5452E3AC4C76B05E94A /* WorkoutRecapTests.swift */; };
 		FC4E55E21A337D44E928FFD3 /* EquipmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72251661A7D3E96A9F643A5F /* EquipmentTests.swift */; };
 		FDE9849A5E69566FFC8C03AF /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DD9A0DA8FAD8F468638022 /* CardStyle.swift */; };
@@ -391,9 +397,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		D1144C5262DCF0C746357E34 /* TrackingTypeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingTypeTests.swift; sourceTree = "<group>"; };
-		B69229127062A8951C08DB38 /* TrackingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingMenu.swift; sourceTree = "<group>"; };
-		BF1C807A4176BABF9B33C52E /* TrackingType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingType.swift; sourceTree = "<group>"; };
 		0008C31819FB434DCDEA05F3 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		022D96219F2D5C60F1B3A823 /* OpenGymPortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenGymPortTests.swift; sourceTree = "<group>"; };
 		03519B8B190C56E606296705 /* InstructionStepsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstructionStepsEditor.swift; sourceTree = "<group>"; };
@@ -452,6 +455,7 @@
 		2A5468F7FB35E2F86D17541A /* ActivityHeatmap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityHeatmap.swift; sourceTree = "<group>"; };
 		2AB1FBF4F51B2D4C259596C1 /* ExerciseFavourites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseFavourites.swift; sourceTree = "<group>"; };
 		2AC7DDCA420638ECA6224B4B /* ProfileStatsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStatsRow.swift; sourceTree = "<group>"; };
+		2B3913259D6F6B96C634819C /* GarminToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminToken.swift; sourceTree = "<group>"; };
 		2B650DE8BF51DA286698FD98 /* CSVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVTests.swift; sourceTree = "<group>"; };
 		2B91C0A959F29E41551A50E0 /* RepeatLastRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepeatLastRow.swift; sourceTree = "<group>"; };
 		2D1F6BFD9202796459EBFE0D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -496,6 +500,7 @@
 		41E408B9E28A8B49459C7CD8 /* body_map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = body_map.json; sourceTree = "<group>"; };
 		42C2C948D95A0F3AD9A2E607 /* BirthdayStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayStep.swift; sourceTree = "<group>"; };
 		42F9EB550A00A7839FC8A58F /* SetKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetKind.swift; sourceTree = "<group>"; };
+		43103AF9B93B72608AAF32D4 /* GarminEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminEndpoint.swift; sourceTree = "<group>"; };
 		4391AEBFF59CC52B2682EAE1 /* MultiSelectList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiSelectList.swift; sourceTree = "<group>"; };
 		44A24A79C249DE1FE791A19C /* LiveWorkoutContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkoutContentTests.swift; sourceTree = "<group>"; };
 		45389777BA993620D4B98FF0 /* Performance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Performance.swift; sourceTree = "<group>"; };
@@ -558,6 +563,7 @@
 		6C2DC0831B4504F0E6749DF7 /* LiveWorkoutContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkoutContent.swift; sourceTree = "<group>"; };
 		6D08E45764D05550019DCB4E /* WelcomeCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeCarousel.swift; sourceTree = "<group>"; };
 		6E4778B054E4CEF101BB8DD0 /* LiveActivityIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityIntents.swift; sourceTree = "<group>"; };
+		6F37BEB46B34DDAA39E653B8 /* GarminClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminClientTests.swift; sourceTree = "<group>"; };
 		71D2CA915B5C8CBCF32E2DC2 /* BodyCompositionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyCompositionTests.swift; sourceTree = "<group>"; };
 		721A1109E5171E6636CDEBE6 /* LLRApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLRApp.swift; sourceTree = "<group>"; };
 		72251661A7D3E96A9F643A5F /* EquipmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentTests.swift; sourceTree = "<group>"; };
@@ -580,6 +586,7 @@
 		7C8673F1EF058EE04D7C0F4D /* SelectableCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectableCard.swift; sourceTree = "<group>"; };
 		7DCCC381BAE781DD4345B27A /* Progression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Progression.swift; sourceTree = "<group>"; };
 		7E0C2B1424A4FB7D0DE99C64 /* ActiveWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveWorkoutView.swift; sourceTree = "<group>"; };
+		7E876A8E2292B10387B9EE72 /* GarminConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminConnectionView.swift; sourceTree = "<group>"; };
 		7F1C7955F718C2CF6D4D5E1C /* LazyDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LazyDestination.swift; sourceTree = "<group>"; };
 		7F8AE2653F62FAF42A6CD1BD /* NumberTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberTextTests.swift; sourceTree = "<group>"; };
 		800439BEAB01943B425204AB /* AllWorkoutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllWorkoutsView.swift; sourceTree = "<group>"; };
@@ -609,6 +616,7 @@
 		94687D5CCD139EA4FC84A2B1 /* WorkoutTabLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTabLinks.swift; sourceTree = "<group>"; };
 		95ADD2F9D9A63E3501BCD98C /* FuelSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelSettingsView.swift; sourceTree = "<group>"; };
 		96098B312B6C96237211C8BE /* ExerciseNoteEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseNoteEditor.swift; sourceTree = "<group>"; };
+		96529685060A817529349C0B /* .gitignore */ = {isa = PBXFileReference; path = .gitignore; sourceTree = "<group>"; };
 		9674B733927B30A7CB9481A4 /* BodyWeightStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyWeightStep.swift; sourceTree = "<group>"; };
 		9689A24A410384E35C8DA103 /* KinetoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoView.swift; sourceTree = "<group>"; };
 		972A8FFFE72EDD7A5F6104D3 /* SetTableMockup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetTableMockup.swift; sourceTree = "<group>"; };
@@ -626,6 +634,7 @@
 		9DF7FB02ED7BA11B90F2E669 /* FuelTargetsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelTargetsLoader.swift; sourceTree = "<group>"; };
 		9EA63012C4A7B9543C4C0D29 /* TimedWarmupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimedWarmupTests.swift; sourceTree = "<group>"; };
 		9F77E32596F2721CA407AFA7 /* NutritionTargetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionTargetsTests.swift; sourceTree = "<group>"; };
+		A0721D664E1CFFE47FB853DD /* TrackingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingMenu.swift; sourceTree = "<group>"; };
 		A1991996AE7C14DDF0C8F2F1 /* FoodAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAnalysisTests.swift; sourceTree = "<group>"; };
 		A58BA8C656744766828ED917 /* KinetoPersonalEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoPersonalEditor.swift; sourceTree = "<group>"; };
 		A63B8AF82BE4CA69844DACA1 /* RestNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestNotifier.swift; sourceTree = "<group>"; };
@@ -635,6 +644,7 @@
 		A7DD90A8AA07D382F8FE0FB9 /* EffortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTests.swift; sourceTree = "<group>"; };
 		A93285D256C48F03B8A4C141 /* ActiveWorkoutModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveWorkoutModel.swift; sourceTree = "<group>"; };
 		AA634C045BA1EDA95AEC78A6 /* DailyNutrition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyNutrition.swift; sourceTree = "<group>"; };
+		AA92274260991D71C027D17D /* TrackingTypeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingTypeTests.swift; sourceTree = "<group>"; };
 		ACDDD8CF8E3CE9C8A09F57D9 /* RoutineDeleter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineDeleter.swift; sourceTree = "<group>"; };
 		AD7267869BD5CCEF718EF407 /* DataTransferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTransferView.swift; sourceTree = "<group>"; };
 		AE6EAFC577BC68357B7A0AA6 /* ProgramDayCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramDayCard.swift; sourceTree = "<group>"; };
@@ -698,6 +708,7 @@
 		D7518BD4ABE67368A989FC6D /* BarbellDiagram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarbellDiagram.swift; sourceTree = "<group>"; };
 		D79B7D8D410E530D78B17EBF /* ExerciseMediaViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseMediaViewer.swift; sourceTree = "<group>"; };
 		D93D3BCB5E4C19154BEFBBB9 /* UnitsStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitsStep.swift; sourceTree = "<group>"; };
+		D9F93FB4984D6313C2AC7701 /* TrackingType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingType.swift; sourceTree = "<group>"; };
 		DB4528CC83E493CDE58E1090 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		DBA84B87E12BB1DBE43ADFC0 /* PillToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillToggle.swift; sourceTree = "<group>"; };
 		DCDC400B22111F6367523512 /* FoodReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodReviewView.swift; sourceTree = "<group>"; };
@@ -705,6 +716,7 @@
 		DE3E80FDE5AA008EDB453204 /* RoutineListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineListView.swift; sourceTree = "<group>"; };
 		DEB1FA7909BC800C738DEE1C /* TapeMeasurementsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeMeasurementsCard.swift; sourceTree = "<group>"; };
 		DF2D5994EC7D8A95F673184E /* RunLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunLoad.swift; sourceTree = "<group>"; };
+		DF8FBDAFA6DCC9F3E459E12D /* GarminError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminError.swift; sourceTree = "<group>"; };
 		E44AAAAC2A2A44A988D2AE68 /* rest-tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "rest-tick.wav"; sourceTree = "<group>"; };
 		E5DA7A635D51072D7A9E3FA9 /* EffortStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortStatsTests.swift; sourceTree = "<group>"; };
 		E5F91A7632437211537828D7 /* KinetoExerciseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoExerciseDetailView.swift; sourceTree = "<group>"; };
@@ -737,6 +749,7 @@
 		F4F85B390A37C71BED8C585B /* SetCopyUndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetCopyUndoTests.swift; sourceTree = "<group>"; };
 		F665AB01A8ECCA5841BFB72F /* WorkoutTabModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTabModelTests.swift; sourceTree = "<group>"; };
 		F678BFB42E0E6E78A02540B3 /* RestTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimer.swift; sourceTree = "<group>"; };
+		F73B024CD93CA88D3401F404 /* GarminClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminClient.swift; sourceTree = "<group>"; };
 		F8074E23F9E6AC14B4304284 /* RoutineSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineSnapshotTests.swift; sourceTree = "<group>"; };
 		FA6293CA5A344B3EC6A4AA70 /* FoodEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEditView.swift; sourceTree = "<group>"; };
 		FC0C4BDF6D18DA68542E4027 /* RoutineLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineLibrary.swift; sourceTree = "<group>"; };
@@ -875,7 +888,7 @@
 				79833B1EA99F46543310B9BE /* Superset.swift */,
 				1BC2E8B5CCFDA406145C56A5 /* SwapFilter.swift */,
 				7433FC16C2B8BDA2E669E363 /* TimedWarmup.swift */,
-				BF1C807A4176BABF9B33C52E /* TrackingType.swift */,
+				D9F93FB4984D6313C2AC7701 /* TrackingType.swift */,
 				20DB435DA1348BEF772F52E0 /* TrainingCalendar.swift */,
 				2350D9C9C4FE40D79346F9AF /* TrainingSnapshotSync.swift */,
 				3421E43896C5A603AEB63118 /* UserSettings.swift */,
@@ -973,7 +986,7 @@
 				15493B25D258D4A81E70E827 /* RoutinePlanMockup.swift */,
 				EB872B8E14FFCEFFFEDA0B73 /* RoutineSetRowView.swift */,
 				307F915FAF5A6E6BCD6952C7 /* SetRowView.swift */,
-				B69229127062A8951C08DB38 /* TrackingMenu.swift */,
+				A0721D664E1CFFE47FB853DD /* TrackingMenu.swift */,
 				1A5C8B979EF38C35294C3D0C /* WorkoutFactory.swift */,
 				0936C7FA803B41D617209661 /* WorkoutFactory+Run.swift */,
 				CB5C1E31BB0846C376579A7B /* WorkoutTabView.swift */,
@@ -1004,6 +1017,17 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		75C8391268449980CE1DD023 /* Garmin */ = {
+			isa = PBXGroup;
+			children = (
+				F73B024CD93CA88D3401F404 /* GarminClient.swift */,
+				43103AF9B93B72608AAF32D4 /* GarminEndpoint.swift */,
+				DF8FBDAFA6DCC9F3E459E12D /* GarminError.swift */,
+				2B3913259D6F6B96C634819C /* GarminToken.swift */,
+			);
+			path = Garmin;
+			sourceTree = "<group>";
+		};
 		7DA3F7CA2F87632601FD890D /* LLRTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -1025,6 +1049,7 @@
 				A1991996AE7C14DDF0C8F2F1 /* FoodAnalysisTests.swift */,
 				C0A22811CDFA3D00A6288767 /* FoodIdentifyTests.swift */,
 				9812B0F557BDCB5BFB7B267D /* FoodLogTimeTests.swift */,
+				6F37BEB46B34DDAA39E653B8 /* GarminClientTests.swift */,
 				C8D8E4828569CA37EE356DCF /* HomeModelTests.swift */,
 				9D33066763EAF8C303B6DAA9 /* KinetoCatalogTests.swift */,
 				6057779E01B4F0F885A9F7AE /* KinetoGateStateTests.swift */,
@@ -1068,7 +1093,7 @@
 				5D444E53E6E589F6F5D6692F /* SwapFilterTests.swift */,
 				500A0111769961A3BE2B3102 /* ThemeContrastTests.swift */,
 				9EA63012C4A7B9543C4C0D29 /* TimedWarmupTests.swift */,
-				D1144C5262DCF0C746357E34 /* TrackingTypeTests.swift */,
+				AA92274260991D71C027D17D /* TrackingTypeTests.swift */,
 				D0763FA344E6F71002043CE7 /* TrainingCalendarTests.swift */,
 				1C51D04A0ABD83225EB69826 /* TrainingSnapshotTests.swift */,
 				7B65406BB6791E2E3AF75301 /* WeeklyVolumeTests.swift */,
@@ -1120,6 +1145,7 @@
 				CE34290EF33FE9E5E57D0A8C /* LLR.entitlements */,
 				721A1109E5171E6636CDEBE6 /* LLRApp.swift */,
 				63008AC997A76538CFCF76F9 /* RootView.swift */,
+				EB8DB39FBF3127FCEBA04D64 /* .claude */,
 				B867E710EEC16036CD7E9C24 /* Components */,
 				5D580BB75FA427EDE07E4FB7 /* Fuel */,
 				801D28B4ED6B05AB55DEE11D /* History */,
@@ -1131,6 +1157,7 @@
 				73F18D972BEEAABFFA0E5AAC /* Models */,
 				5AE7927E82978741D81DE958 /* Onboarding */,
 				44578AF8039DF85B8D22C6DC /* Profile */,
+				C66F3A9D7CD203A9ED996866 /* Pulse */,
 				19272D4B3E021F3F5A41DB58 /* Resources */,
 				E88FFF2AEDB45C6D4A8175FB /* Run */,
 				6DE06CB51354637F75AAC19E /* Workout */,
@@ -1255,6 +1282,15 @@
 			path = Fixtures;
 			sourceTree = "<group>";
 		};
+		C66F3A9D7CD203A9ED996866 /* Pulse */ = {
+			isa = PBXGroup;
+			children = (
+				7E876A8E2292B10387B9EE72 /* GarminConnectionView.swift */,
+				75C8391268449980CE1DD023 /* Garmin */,
+			);
+			path = Pulse;
+			sourceTree = "<group>";
+		};
 		D3D72A01BDF532754AC3C38B = {
 			isa = PBXGroup;
 			children = (
@@ -1284,6 +1320,14 @@
 			path = LiveActivity;
 			sourceTree = "<group>";
 		};
+		E707B7D761DB95E0806550A9 /* lookat */ = {
+			isa = PBXGroup;
+			children = (
+				96529685060A817529349C0B /* .gitignore */,
+			);
+			path = lookat;
+			sourceTree = "<group>";
+		};
 		E88FFF2AEDB45C6D4A8175FB /* Run */ = {
 			isa = PBXGroup;
 			children = (
@@ -1294,6 +1338,14 @@
 				540403B8DA6D826608E6B774 /* RunSummaryCard.swift */,
 			);
 			path = Run;
+			sourceTree = "<group>";
+		};
+		EB8DB39FBF3127FCEBA04D64 /* .claude */ = {
+			isa = PBXGroup;
+			children = (
+				E707B7D761DB95E0806550A9 /* lookat */,
+			);
+			path = .claude;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1448,6 +1500,7 @@
 				F701EA8B58FCCB72931ACB0B /* FoodAnalysisTests.swift in Sources */,
 				91A78C09B53DA08A8B6C4327 /* FoodIdentifyTests.swift in Sources */,
 				CE6F6CE4FF80C145F60B13EC /* FoodLogTimeTests.swift in Sources */,
+				2F977795F939142E64235DAD /* GarminClientTests.swift in Sources */,
 				23954B3AC4B3F6FFD66FC190 /* HomeModelTests.swift in Sources */,
 				B6A7AF1407594131DCC0A884 /* KinetoCatalogTests.swift in Sources */,
 				F84387B58524050BA3BE7F65 /* KinetoGateStateTests.swift in Sources */,
@@ -1491,7 +1544,7 @@
 				1343BC4CDD004ACBC5C6250A /* SwapFilterTests.swift in Sources */,
 				D3E8C7749A63BF7F88E02774 /* ThemeContrastTests.swift in Sources */,
 				7FC228EACEAE016CD9593992 /* TimedWarmupTests.swift in Sources */,
-				F3E758C2CEF3CE2CF0030C45 /* TrackingTypeTests.swift in Sources */,
+				D7E501C7A408413F17E0ABAD /* TrackingTypeTests.swift in Sources */,
 				347107EADF6B1D2D1F2E461F /* TrainingCalendarTests.swift in Sources */,
 				5FAA517AB3A40F8E5BB7074E /* TrainingSnapshotTests.swift in Sources */,
 				6512E4E855881275AA0F3D47 /* WeeklyVolumeTests.swift in Sources */,
@@ -1603,6 +1656,11 @@
 				D3229A7378CAB564CCFED7E0 /* FuelSettingsView.swift in Sources */,
 				1C8535B7D6238851E509CC3B /* FuelTargetsLoader.swift in Sources */,
 				21D94760F55B1C0FA3B5F3C2 /* FuelView.swift in Sources */,
+				FB6D7A2423E9CD3D5F905F8E /* GarminClient.swift in Sources */,
+				DE406AB8AAAD6160A6714E5E /* GarminConnectionView.swift in Sources */,
+				1700265F2799CB65A4FFF193 /* GarminEndpoint.swift in Sources */,
+				99A4823B46A784E850102DCC /* GarminError.swift in Sources */,
+				E38F89C34C74294F9AF20C8D /* GarminToken.swift in Sources */,
 				A4BF168695C18DA490CF1897 /* GenderStep.swift in Sources */,
 				48F5C3771587913A313DEA47 /* GoalStep.swift in Sources */,
 				D0DAB51A197E5C82AA246A1F /* GymExerciseFields.swift in Sources */,
@@ -1742,8 +1800,8 @@
 				F9134512870147BFBD305C89 /* Theme+Roles.swift in Sources */,
 				21405A366E08DC0895CBD3D2 /* Theme.swift in Sources */,
 				FA473C2F3716B79D4817A5F1 /* TimedWarmup.swift in Sources */,
-				DC4A4C27357F7869C7A95C8C /* TrackingMenu.swift in Sources */,
-				7BF9FF351D7A70C6EACF91D5 /* TrackingType.swift in Sources */,
+				6193C710E67A3D4B5B2C5D33 /* TrackingMenu.swift in Sources */,
+				8B1C9161A0BE930888BDB92D /* TrackingType.swift in Sources */,
 				EFB66ED1AFB7CE5C339561A8 /* TrainingCalendar.swift in Sources */,
 				32192B5FB95F121600757C2B /* TrainingSnapshot.swift in Sources */,
 				F190CD484DD3BC239F66D49C /* TrainingSnapshotSync.swift in Sources */,
