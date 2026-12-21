@@ -40,6 +40,7 @@ struct PulseDetailView: View {
                 .surfaceCard()
             }
             .padding()
+            .padding(.bottom, 40)
         }
         .background(Theme.background)
         .navigationTitle(kind.title)

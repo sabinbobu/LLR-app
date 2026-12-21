@@ -9,11 +9,17 @@ extension Theme {
 }
 
 extension View {
-    func pulseAxes(_ range: PulseRange) -> some View {
-        chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: range == .week ? 7 : 4)) {
-                AxisValueLabel(format: range == .week ? .dateTime.weekday(.narrow)
-                               : range == .year ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated))
+    /// `bars` puts each weekday under the middle of its bar; lines sit on the day itself.
+    func pulseAxes(_ range: PulseRange, bars: Bool = false) -> some View {
+        // Labels start at their date, so one this close to the end would be cut off by the plot's edge.
+        let lastLabel = Date.now.addingTimeInterval(-0.15 * Double(range.days) * 86_400)
+        return chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: range == .week ? 7 : 4)) { value in
+                if range == .week {
+                    AxisValueLabel(format: .dateTime.weekday(.narrow), centered: bars)
+                } else if let date = value.as(Date.self), date <= lastLabel {
+                    AxisValueLabel(format: range == .year ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated))
+                }
             }
         }
         .chartYAxis {
@@ -23,6 +29,8 @@ extension View {
             }
         }
         .frame(height: 220)
+        // Bigger axis labels collide; the readout above the chart gives the values at full size.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 

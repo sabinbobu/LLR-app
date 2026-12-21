@@ -50,6 +50,8 @@ struct FloatingTabBar: View {
                 .buttonStyle(.plain)
             }
         }
+        // The bar's height is fixed, so larger icons would spill out of it, as in the system tab bar.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(4)
         .frame(maxWidth: 440)
         .background(.regularMaterial, in: Capsule())

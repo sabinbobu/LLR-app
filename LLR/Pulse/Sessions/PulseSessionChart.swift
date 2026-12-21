@@ -8,6 +8,8 @@ struct PulseSessionChart: View {
 
     var body: some View {
         let low = Double(samples.map(\.bpm).min() ?? 60) - 10
+        let end = samples.last?.time ?? .now
+        let lastLabel = end.addingTimeInterval(-0.15 * end.timeIntervalSince(samples.first?.time ?? end))
         VStack(alignment: .leading, spacing: 6) {
             Chart {
                 ForEach(samples, id: \.time) { sample in
@@ -23,7 +25,12 @@ struct PulseSessionChart: View {
             }
             .chartYScale(domain: low...(Double(samples.map(\.bpm).max() ?? 180) + 5))
             .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.hour().minute()) }
+                AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                    // A label starts at its time, so one near the end would be cut off.
+                    if let time = value.as(Date.self), time <= lastLabel {
+                        AxisValueLabel(format: .dateTime.hour().minute())
+                    }
+                }
             }
             .chartYAxis {
                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
@@ -32,6 +39,7 @@ struct PulseSessionChart: View {
                 }
             }
             .frame(height: 150)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             if !sets.isEmpty {
                 Text("Each tick is a completed set").font(.caption).foregroundStyle(.secondary)
             }
