@@ -31,7 +31,7 @@ struct PulseInsight: Equatable, Identifiable {
 struct PulseFacts {
     struct Lift {
         let name: String
-        /// Working sets in the last 12 weeks, to pick the main lifts.
+        /// Working sets with a load in the last 12 weeks, to pick the main lifts.
         let recentSets: Int
         /// Best estimated 1RM per session, oldest first.
         let points: [(day: Int, kg: Double)]

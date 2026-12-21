@@ -38,7 +38,7 @@ enum PulseAdvisor {
             average(days.compactMap { archive.hrv[$0]?.lastNight }).map { "average HRV \($0) ms" },
             average(days.compactMap { archive.days[$0]?.restingHr.map(Double.init) }).map { "average resting heart rate \($0) bpm" },
             PulseStats.mean(days.compactMap { archive.nights[$0]?.minutes }).map { "average sleep \(PulseSummary.duration($0))" },
-            "training sessions \(archive.activities.values.filter { days.contains($0.day) }.count)",
+            "workouts recorded by the watch \(archive.activities.values.filter { days.contains($0.day) }.count)",
         ].compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -58,7 +58,7 @@ enum PulseAdvisor {
         for tip in payload.tips where known[tip.id] != nil && !advice.order.contains(tip.id) {
             advice.order.append(tip.id)
             let insight = known[tip.id]!
-            let given = ([insight.title, insight.body] + insight.evidence.flatMap { [$0.label, $0.value] }).joined(separator: " ")
+            let given = ([insight.title, insight.body] + insight.evidence.flatMap { [$0.label, $0.value] }).joined(separator: " | ")
             if let text = usable(tip.text, limit: 320, given: given) { advice.texts[tip.id] = text }
         }
         guard !advice.order.isEmpty else { throw OpenRouterClient.ClientError.unreadable }
@@ -66,7 +66,7 @@ enum PulseAdvisor {
         let missing = insights.map(\.id).filter { !advice.order.contains($0) }
         let all = advice.order + missing
         advice.order = all.filter { known[$0]?.severity == .caution } + all.filter { known[$0]?.severity != .caution }
-        let everything = insights.flatMap { [$0.title, $0.body] + $0.evidence.flatMap { [$0.label, $0.value] } }.joined(separator: " ") + " " + week
+        let everything = insights.flatMap { [$0.title, $0.body] + $0.evidence.flatMap { [$0.label, $0.value] } }.joined(separator: " | ") + " | " + week
         advice.overview = payload.overview.flatMap { usable($0, limit: 320, given: everything) }
         return advice
     }
@@ -82,15 +82,87 @@ enum PulseAdvisor {
 
     private static func usable(_ text: String, limit: Int, given: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, trimmed.count <= limit, numbers(trimmed).isSubset(of: numbers(given)) else { return nil }
+        guard !trimmed.isEmpty, trimmed.count <= limit, !trimmed.contains(medical) else { return nil }
+        let known = figures(given)
+        // A bare number in the input ("usual from 55") says nothing about its unit, so any unit may
+        // follow it; a percentage, date or clock time is always a different claim.
+        guard figures(trimmed).allSatisfy({ figure in
+            if known.contains(figure) { return true }
+            if figure.unit == nil { return known.contains { $0.number == figure.number } }
+            return !["%", "date", "clock"].contains(figure.unit) && known.contains(Figure(number: figure.number, unit: nil))
+        }) else { return nil }
         return trimmed
     }
 
-    /// "7,000", "7.000" and "7000" are one number to a reader, so separators are dropped on both sides.
-    private static func numbers(_ text: String) -> Set<String> {
-        let joined = text.replacing(/(\d)[.,\u{00A0}\u{202F}](?=\d)/) { "\($0.output.1)" }
-        return Set(joined.matches(of: /\d+/).map { String($0.output) })
+    /// The findings are about training habits, so health claims are the model's own invention.
+    private static let medical = #/\b(doctor|physician|physio|diagnos|disease|disorder|syndrome|symptom|infect|inflam|illness|ill\b|sick|virus|flu\b|fever|injur|cancer|cardiac|heart attack|arrhythm|insomnia|apno?ea|depress|anxiety|overtrain|medic|prescri|drug|melatonin|ibuprofen|painkiller|therap|treatment|cure)/#
+        .ignoresCase()
+
+    private struct Figure: Hashable {
+        let number: String
+        /// nil when what follows the number isn't a unit.
+        let unit: String?
     }
+
+    /// Every quantity a reader would take from the text, however it is written. "7,000", "7.000" and
+    /// "7000" are one number; "3 of 7 nights" is two counts of nights, so "3 hours" is not in it.
+    private static func figures(_ text: String) -> Set<Figure> {
+        var plain = ""
+        for scalar in text.lowercased().unicodeScalars {
+            switch scalar.properties.numericType {
+            case nil: plain.unicodeScalars.append(scalar)
+            case .decimal?: plain += "\(Int(scalar.properties.numericValue ?? 0))"
+            // "½" and the like: a token no finding contains, spaced so it joins no neighbour.
+            default: plain += " 0/\(scalar.value) "
+            }
+        }
+        plain = plain.replacing("per cent", with: "percent").replacing(#/\b([ap])\.m\b/#) { "\($0.output.1)m" }
+        plain = plain.replacing(#/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ \-](one|two|three|four|five|six|seven|eight|nine)\b/#) {
+            "\((Int(words[String($0.output.1)] ?? "") ?? 0) + (Int(words[String($0.output.2)] ?? "") ?? 1))"
+        }
+        // "One" is mostly a pronoun; only with a unit behind it is it an amount.
+        plain = plain.replacing(#/\bone(?=[ \-](hour|minute|day|night|week|month|session|workout|set|rep|kilo|pound))/#) { _ in "1" }
+        plain = plain.replacing(#/\b[a-z]+\b/#) { words[String($0.output)] ?? String($0.output) }
+
+        var found: [Figure] = []
+        let pattern = #/(?:\b([a-z]{3,9})\.?\s+)?(\d(?:[\d.,:\/'’\u{00A0}\u{202F}]*\d)?)(?:\s*(%|×|[\-–—]?\s*[a-z]+|[\-–—](?=\s*\d)))?/#
+        for match in plain.matches(of: pattern).reversed() {
+            let after = match.output.3.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " -–—\u{00A0}\u{202F}")) }
+            let isDate = match.output.1.map { units[String($0)] == "date" } ?? false
+            var unit = after.flatMap { units[$0] }
+            // "3 of 7 nights", "7–9 hours": the first number takes the second one's unit.
+            if let after, ["", "of", "to", "or", "and"].contains(after) { unit = found.last?.unit }
+            found.append(Figure(number: canonical(String(match.output.2)), unit: isDate ? "date" : unit))
+        }
+        return Set(found)
+    }
+
+    private static func canonical(_ number: String) -> String {
+        if number.contains(":") || number.contains("/") { return number }
+        // A separator before exactly three digits groups thousands; any other is a decimal point.
+        let joined = number.replacing(#/[.,'’\u{00A0}\u{202F}](?=\d{3}(?!\d))/#) { _ in "" }.replacing(",", with: ".")
+        return joined.contains(".") ? joined.replacing(#/\.?0+$/#) { _ in "" } : joined
+    }
+
+    private static let words: [String: String] = [
+        "zero": "0", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+        "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
+        "eighteen": "18", "nineteen": "19", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70",
+        "eighty": "80", "ninety": "90", "hundred": "100", "thousand": "1000", "dozen": "12", "twice": "2", "double": "2", "triple": "3",
+        "half": "1/2", "quarter": "1/4",
+    ]
+
+    private static let units: [String: String] = {
+        let names = [
+            "h": "h hr hrs hour hours", "min": "min mins minute minutes", "s": "s sec secs seconds", "ms": "ms millisecond milliseconds",
+            "bpm": "bpm beat beats", "night": "night nights", "day": "day days", "week": "week weeks", "month": "month months",
+            "step": "step steps", "set": "set sets", "rep": "rep reps", "session": "session sessions workout workouts",
+            "kg": "kg kgs kilo kilos kilogram kilograms", "lbs": "lb lbs pound pounds", "km": "km kilometre kilometres kilometer kilometers",
+            "g": "g gram grams", "mg": "mg", "kcal": "kcal calorie calories", "×": "× x times", "%": "% percent", "clock": "am pm o",
+            "date": "st nd rd th january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec",
+        ]
+        return Dictionary(uniqueKeysWithValues: names.flatMap { unit, spellings in spellings.split(separator: " ").map { (String($0), unit) } })
+    }()
 
     private static let systemPrompt = """
     You help a lifter read their own training and recovery data. You get findings that tested rules already made, \
