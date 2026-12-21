@@ -26,7 +26,12 @@ final class PulseModel {
     @ObservationIgnored private let makeClient: @Sendable () -> GarminClient
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var running: Task<Void, Never>?
+    @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var lastAttempt = Date.distantPast
+    /// The app was opened, or a sync asked for, while one was already running.
+    @ObservationIgnored private var isWanted = false
+    /// Counts key changes, so an answer to the previous key's request can be told apart.
+    @ObservationIgnored private var connection = 0
 
     init(files: PulseFiles = .live, credentials: GarminCredentialStore = GarminKeychain(),
          makeClient: @escaping @Sendable () -> GarminClient = { GarminClient() },
@@ -42,11 +47,20 @@ final class PulseModel {
     /// Call when the tab appears or the app returns to the foreground.
     func activate() async {
         await load()
-        if isDue { start() }
+        if running != nil || isDue { start() }
     }
 
     /// Reads what is saved on the phone; never goes to the network.
     func load() async {
+        let task = loading ?? Task {
+            await read()
+            loading = nil
+        }
+        loading = task
+        await task.value
+    }
+
+    private func read() async {
         let current = PulseDate.day(of: now())
         if !isLoaded || current != today {
             let files = files, known = isLoaded ? archive : nil
@@ -67,29 +81,35 @@ final class PulseModel {
             PulseParser.heartRate(body).filter { $0.time >= activity.start && $0.time <= activity.end }
         }
         if let saved = files.heartRate(on: activity.day) { return inside(saved) }
-        guard let body = try await makeClient().json(.heartRate(PulseDate.string(activity.day))), isConnected else { return [] }
+        let asked = connection
+        guard let body = try await makeClient().json(.heartRate(PulseDate.string(activity.day))), asked == connection else { return [] }
         // Only a finished day is final; today's would hide whatever the watch uploads later.
         if activity.day < today { try? files.saveHeartRate(body, on: activity.day) }
         return inside(body)
     }
 
     func refresh() async {
+        // The app may have been open since yesterday.
+        await load()
         start()
-        await running?.value
+        while let sync = running { await sync.value }
     }
 
     /// iOS allows about 30 seconds and cancels the task when they are up; stopping the sync then
     /// loses nothing, because every finished block is already saved.
     func refreshInBackground() async {
         await load()
+        if running == nil { start() }
+        let sync = running
         await withTaskCancellationHandler {
-            await refresh()
+            await sync?.value
         } onCancel: {
-            Task { @MainActor in self.running?.cancel() }
+            sync?.cancel()
         }
     }
 
     func keyChanged(_ key: String) {
+        connection += 1
         running?.cancel()
         credentials.set(key, for: GarminKeychain.keyAccount)
         // A token from the old key would keep working and hide that the new key is wrong.
@@ -102,7 +122,8 @@ final class PulseModel {
     /// Removes the key and everything fetched with it.
     func disconnect() async {
         keyChanged("")
-        // The cancelled sync may be mid-write; erasing before it ends could leave a file behind.
+        // The load or the cancelled sync may be mid-write; erasing before they end could leave a file behind.
+        await loading?.value
         await running?.value
         files.erase()
         archive = PulseArchive()
@@ -116,32 +137,44 @@ final class PulseModel {
     }
 
     private func start() {
-        guard isConnected, isLoaded, running == nil else { return }
+        guard isConnected, isLoaded else { return }
+        guard running == nil else {
+            isWanted = true
+            return
+        }
+        isWanted = false
         lastAttempt = now()
         problem = nil
         progress = 0
-        running = Task {
-            await sync()
+        running = Task { [day = today] in
+            let isInterrupted = await sync(today: day)
+            // Midnight passed meanwhile: the sync's own metrics end on the day it started.
+            if today != day { metrics = PulseMetrics.compute(archive, today: today) }
             progress = nil
             running = nil
+            guard isInterrupted else { return }
+            lastAttempt = .distantPast
+            if isWanted { start() }
         }
     }
 
-    private func sync() async {
-        let today = today
+    /// True when it was cut off rather than answered: cancelled, or offline, which is also how iOS
+    /// ends the requests of an app it suspended. Those continue on the next visit without a wait.
+    private func sync(today: Int) async -> Bool {
         do {
             let (synced, outcome) = try await PulseSync(client: makeClient(), files: files, now: now)
                 .run(archive, today: today) { [weak self] archive, fraction in
                     let metrics = PulseMetrics.compute(archive, today: today)
                     await self?.show(archive, metrics, fraction)
                 }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return true }
             archive = synced
             problem = outcome.error?.localizedDescription
-        } catch is CancellationError {
+            return outcome.error == .offline
         } catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, !(error is CancellationError) else { return true }
             problem = error.localizedDescription
+            return false
         }
     }
 

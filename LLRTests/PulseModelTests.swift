@@ -108,6 +108,117 @@ final class PulseModelTests: XCTestCase {
         XCTAssertFalse(files.load().isEmpty)
     }
 
+    func testPullingToRefreshAfterMidnightAsksForTheNewDay() async {
+        let server = garmin()
+        let model = model(server)
+        await model.activate()
+        await model.refresh()
+        clock.advance(86_400)
+        await model.refresh()
+        let date = PulseDate.string(PulseDate.day(of: clock.now))
+        XCTAssertTrue(server.requests.contains { $0.url!.absoluteString.contains("endDate=\(date)") })
+    }
+
+    func testMidnightDuringASyncLeavesTheMetricsOnTheNewDay() async {
+        let server = garmin()
+        let model = model(server)
+        await model.activate()
+        while server.requests.count < 5 { await Task.yield() }
+        clock.advance(86_400)
+        await model.load()
+        await finish(model)
+        XCTAssertEqual(model.metrics.days.last?.day, model.today)
+    }
+
+    func testOpeningTheAppDuringACutShortBackgroundRefreshStillSyncs() async {
+        let server = garmin()
+        let model = model(server)
+        let refresh = Task { await model.refreshInBackground() }
+        while server.requests.count < 5 { await Task.yield() }
+        await model.activate()
+        refresh.cancel()
+        await refresh.value
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+    }
+
+    func testOpeningTheAppRightAfterACutShortBackgroundRefreshSyncs() async {
+        let server = garmin()
+        let model = model(server)
+        let refresh = Task { await model.refreshInBackground() }
+        while server.requests.count < 5 { await Task.yield() }
+        refresh.cancel()
+        await refresh.value
+        await finish(model)
+        XCTAssertNil(model.archive.lastSync)
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+    }
+
+    /// iOS drops the connection of a suspended app, so leaving mid-sync looks like losing the network.
+    func testReturningAfterTheConnectionDroppedContinues() async {
+        let server = garmin()
+        let model = model(server)
+        await model.activate()
+        while server.requests.count < 5 { await Task.yield() }
+        server.failure = URLError(.networkConnectionLost)
+        await finish(model)
+        XCTAssertEqual(model.problem, GarminError.offline.localizedDescription)
+        server.failure = nil
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+        XCTAssertNil(model.problem)
+    }
+
+    func testANewKeyMidSyncStartsANewSync() async {
+        let server = garmin()
+        let model = model(server)
+        await model.activate()
+        while server.requests.count < 5 { await Task.yield() }
+        model.keyChanged("other")
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+    }
+
+    func testDisconnectingWhileSavedDataLoadsKeepsNothing() async throws {
+        let today = PulseDate.day(of: clock.now)
+        // An older parser version makes the load slow: it replays raw files, then saves.
+        var saved = PulseArchive(parserVersion: 0)
+        saved.days[today] = PulseDay(day: today, restingHr: 50)
+        try files.save(saved)
+        for block in 0..<200 { try files.saveRaw([Data("[]".utf8)], stream: .nights, block: block) }
+        let model = model(garmin())
+        let loading = Task { await model.load() }
+        for _ in 0..<5 { await Task.yield() }
+        await model.disconnect()
+        await loading.value
+        XCTAssertTrue(model.archive.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: files.folder.path))
+    }
+
+    func testHeartRateAskedForWithTheOldKeyIsDropped() async throws {
+        let server = garmin()
+        let start = clock.now.addingTimeInterval(-3 * 86_400)
+        let ms = Int(start.timeIntervalSince1970 * 1000)
+        let gate = DispatchSemaphore(value: 0)
+        server.route = { _ in
+            gate.wait()
+            return StubReply(200, "{\"heartRateValues\":[[\(ms + 60_000),120]]}")
+        }
+        let model = model(server)
+        let activity = PulseActivity(id: "a", day: PulseDate.day(of: start), start: start, seconds: 3600)
+        let asked = Task { try await model.heartRate(during: activity) }
+        while server.requests.isEmpty { await Task.yield() }
+        model.keyChanged("other")
+        gate.signal()
+        let samples = try await asked.value
+        XCTAssertTrue(samples.isEmpty)
+        XCTAssertNil(files.heartRate(on: activity.day))
+    }
+
     func testTheNextBackgroundRunAimsForTheMorning() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Bucharest")!
@@ -116,6 +227,11 @@ final class PulseModelTests: XCTestCase {
             return calendar.component(.hour, from: PulseBackground.nextRun(after: now, calendar: calendar))
         }
         XCTAssertEqual([next(22), next(3), next(9)], [6, 6, 13])
+    }
+
+    /// Waits without calling `refresh`, which would start a sync by itself.
+    private func finish(_ model: PulseModel) async {
+        while model.progress != nil { await Task.yield() }
     }
 
     private func garmin(status: Int = 200) -> StubGarmin {

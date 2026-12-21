@@ -138,6 +138,24 @@ final class PulseSyncTests: XCTestCase {
         XCTAssertFalse(archive.settled["nights", default: []].isEmpty)
     }
 
+    func testAnEndpointThatTimesOutDoesNotCostTheOthers() async throws {
+        let (archive, outcome) = try await sync(PulseArchive(), failing: "/hrv-service/", with: URLError(.timedOut))
+        XCTAssertEqual(outcome, .init(error: .timedOut, isComplete: false))
+        XCTAssertNil(archive.settled["hrv"])
+        XCTAssertFalse(archive.settled["activities", default: []].isEmpty)
+    }
+
+    func testAnUnreadableEndpointKeepsItsRowsAndDoesNotCostTheOthers() async throws {
+        var saved = PulseArchive()
+        saved.nights[today] = PulseNight(day: today, start: .distantPast, minutes: 420)
+        let (archive, outcome) = try await sync(saved, failing: "/sleep-service/", with: GarminError.unreadable)
+        XCTAssertEqual(outcome, .init(error: .unreadable, isComplete: false))
+        XCTAssertEqual(archive.nights, saved.nights)
+        XCTAssertNil(archive.settled["nights"])
+        XCTAssertFalse(archive.settled["hrv", default: []].isEmpty)
+        XCTAssertNil(archive.lastSync)
+    }
+
     func testADeletedActivityDisappears() async throws {
         var archive = PulseArchive()
         let range = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02")))
@@ -165,6 +183,31 @@ final class PulseSyncTests: XCTestCase {
         XCTAssertEqual(loaded.parserVersion, PulseParser.version)
     }
 
+    func testReplayKeepsRowsWhoseRawFilesAreMissingOrDamaged() throws {
+        let block = PulseStream.block(of: day("2026-03-02")), raw = files.folder.appending(path: "raw/activities")
+        var old = PulseArchive()
+        old.replace(.activities, in: PulseStream.range(ofBlock: block), with: [Data(activityPage(ids: [1, 2]).utf8)])
+        old.settled = ["activities": [block]]
+        old.parserVersion = 0
+        func load() throws -> PulseArchive {
+            try files.save(old)
+            return files.load()
+        }
+        let missing = try load()
+        XCTAssertEqual(missing.activities, old.activities)
+        XCTAssertTrue(missing.isSettled(.activities, block), "an empty answer leaves no raw file either")
+
+        try FileManager.default.createDirectory(at: raw.appending(path: "\(block)"), withIntermediateDirectories: true)
+        let empty = try load()
+        XCTAssertEqual(empty.activities, old.activities)
+        XCTAssertFalse(empty.isSettled(.activities, block), "fetched again")
+
+        try files.saveRaw([Data(activityPage(ids: [1]).utf8), Data(#"[{"activityId":2,"#.utf8)], stream: .activities, block: block)
+        let truncated = try load()
+        XCTAssertEqual(truncated.activities, old.activities)
+        XCTAssertFalse(truncated.isSettled(.activities, block))
+    }
+
     func testACorruptArchiveStartsEmpty() throws {
         try files.save(PulseArchive())
         try Data("garbage".utf8).write(to: files.folder.appending(path: "archive.json"))
@@ -174,6 +217,17 @@ final class PulseSyncTests: XCTestCase {
     func testFilesStayOutOfBackups() throws {
         try files.save(PulseArchive())
         XCTAssertEqual(try files.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
+    private func sync(_ archive: PulseArchive, failing path: String, with error: Error) async throws -> (PulseArchive, PulseSync.Outcome) {
+        let clock = StubClock()
+        let server = StubGarmin(clock: clock, replies: [], tokenStatus: 200)
+        server.route = { _ in StubReply(200, "[]") }
+        let client = GarminClient(credentials: StubCredentials(key: "k"), transport: { request in
+            if request.url!.path().contains(path) { throw error }
+            return try server.respond(to: request)
+        }, now: { clock.now }, sleep: { clock.sleep($0) })
+        return try await PulseSync(client: client, files: files).run(archive, today: today) { _, _ in }
     }
 
     private func sync(_ archive: PulseArchive, budget: Int = 150,
