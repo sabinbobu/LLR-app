@@ -47,7 +47,10 @@ actor GarminClient {
             let (data, response) = try await send(request)
             switch response.statusCode {
             case 200..<300:
-                return data.contains { !Self.whitespace.contains($0) } ? data : nil
+                guard data.contains(where: { !Self.whitespace.contains($0) }) else { return nil }
+                // An error page or a cut-off body would otherwise be filed as a finished stretch with no data.
+                guard (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) != nil else { throw GarminError.unreadable }
+                return data
             case 401:
                 guard !renewed else { throw GarminError.badKey }
                 renewed = true

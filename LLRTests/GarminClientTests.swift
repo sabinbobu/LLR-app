@@ -81,6 +81,29 @@ final class GarminClientTests: XCTestCase {
         XCTAssertNil(body)
     }
 
+    func testAnUnreadableAnswerIsNotTakenForNoData() async throws {
+        for body in ["<html>Down for maintenance</html>", "[{\"calendarDate\":\"2026-12"] {
+            let rig = Rig([.init(200, body)])
+            await assertThrows(.unreadable) { try await rig.client.json(rig.endpoint) }
+        }
+        let rig = Rig([.init(200, "null")])
+        let null = try await rig.client.json(rig.endpoint)
+        XCTAssertEqual(null, Data("null".utf8), "null is valid JSON")
+    }
+
+    func testEndpointURLs() {
+        let base = "https://personal.connectapi.garmin.com"
+        let (start, end) = ("2026-12-01", "2026-12-02")
+        XCTAssertEqual([GarminEndpoint.sleepSummaries(start, end), .hrvSummaries(start, end), .vo2max(start, end), .heartRate(end),
+                        .activities(start, end, offset: 100, limit: 50)].map(\.url.absoluteString), [
+            base + "/sleep-service/sleep/dailySleepSummariesByDate?startDate=2026-12-01&endDate=2026-12-02",
+            base + "/hrv-service/hrv/daily/2026-12-01/2026-12-02",
+            base + "/metrics-service/metrics/maxmet/daily/2026-12-01/2026-12-02",
+            base + "/wellness-service/wellness/dailyHeartRate?date=2026-12-02",
+            base + "/activitylist-service/activities/search/activities?start=100&limit=50&startDate=2026-12-01&endDate=2026-12-02",
+        ])
+    }
+
     func testOfflineIsNamed() async {
         let rig = Rig([.init(200)])
         rig.server.failure = URLError(.notConnectedToInternet)
