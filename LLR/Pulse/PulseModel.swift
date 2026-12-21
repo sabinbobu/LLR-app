@@ -41,6 +41,12 @@ final class PulseModel {
 
     /// Call when the tab appears or the app returns to the foreground.
     func activate() async {
+        await load()
+        if isDue { start() }
+    }
+
+    /// Reads what is saved on the phone; never goes to the network.
+    func load() async {
         let current = PulseDate.day(of: now())
         if !isLoaded || current != today {
             let files = files, known = isLoaded ? archive : nil
@@ -53,7 +59,18 @@ final class PulseModel {
             today = current
             isLoaded = true
         }
-        if isDue { start() }
+    }
+
+    /// Fetched when a workout is opened, not during sync: a request per day would use up the budget.
+    func heartRate(during activity: PulseActivity) async throws -> [PulseHeartSample] {
+        func inside(_ body: Data) -> [PulseHeartSample] {
+            PulseParser.heartRate(body).filter { $0.time >= activity.start && $0.time <= activity.end }
+        }
+        if let saved = files.heartRate(on: activity.day) { return inside(saved) }
+        guard let body = try await makeClient().json(.heartRate(PulseDate.string(activity.day))), isConnected else { return [] }
+        // Only a finished day is final; today's would hide whatever the watch uploads later.
+        if activity.day < today { try? files.saveHeartRate(body, on: activity.day) }
+        return inside(body)
     }
 
     func refresh() async {

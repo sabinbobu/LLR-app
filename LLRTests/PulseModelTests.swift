@@ -81,6 +81,21 @@ final class PulseModelTests: XCTestCase {
         XCTAssertTrue(server.requests.isEmpty)
     }
 
+    func testHeartRateIsCutToTheSessionAndFetchedOnceForAPastDay() async throws {
+        let server = garmin()
+        let start = clock.now.addingTimeInterval(-3 * 86_400)
+        let ms = Int(start.timeIntervalSince1970 * 1000)
+        server.route = { _ in StubReply(200, "{\"heartRateValues\":[[\(ms - 60_000),60],[\(ms + 60_000),120],[\(ms + 7_200_000),70]]}") }
+        let model = model(server)
+        let activity = PulseActivity(id: "a", day: PulseDate.day(of: start), start: start, seconds: 3600)
+        let first = try await model.heartRate(during: activity)
+        XCTAssertEqual(first.map(\.bpm), [120])
+        let used = server.requests.count
+        let second = try await model.heartRate(during: activity)
+        XCTAssertEqual(second, first)
+        XCTAssertEqual(server.requests.count, used)
+    }
+
     private func garmin(status: Int = 200) -> StubGarmin {
         let server = StubGarmin(clock: clock, replies: [], tokenStatus: 200)
         let date = PulseDate.string(PulseDate.day(of: clock.now))

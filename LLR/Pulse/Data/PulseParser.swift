@@ -75,6 +75,14 @@ enum PulseParser {
         }
     }
 
+    /// A sample about every two minutes, as [milliseconds, bpm]; bpm is null while the watch is off.
+    static func heartRate(_ body: Data) -> [PulseHeartSample] {
+        (object(json(body))?["heartRateValues"] as? [Any] ?? []).compactMap { pair in
+            guard let pair = pair as? [Any], pair.count == 2, let time = instant(pair[0]), let bpm = int(pair[1]) else { return nil }
+            return PulseHeartSample(time: time, bpm: bpm)
+        }
+    }
+
     /// Items on an activity page, parsed or not, so paging doesn't stop early on a malformed one.
     static func count(_ body: Data) -> Int { (json(body) as? [Any])?.count ?? 0 }
 
