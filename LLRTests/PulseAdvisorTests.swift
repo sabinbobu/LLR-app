@@ -37,13 +37,73 @@ final class PulseAdvisorTests: XCTestCase {
         for text in ["", "no", "{}", #"{"tips":[]}"#, #"{"tips":[{"id":"x","text":"y"}]}"#] { XCTAssertThrowsError(try parse(text), text) }
     }
 
+    func testFiguresInAnyFormMustComeFromTheFinding() throws {
+        let invented = [
+            "Sleep 7.5 hours.", "Sleep 7,5 hours.", "Sleep nine hours.", "Sleep 3 hours.", "Sleep 7–9 hours.", "Sleep 3-7 hours.",
+            "Sleep one hour more.", "Sleep half an hour more.", "Sleep twenty-five minutes more.", "You are 7% short.", "You are 3 percent short.",
+            "Rest until 7 January.", "Rest until January 7.", "Rest until the 7th.", "Rest until 3/7.", "Be in bed at 7:30.", "Be in bed by 7 pm.",
+            "Sleep ٩ hours.", "Sleep 7½ hours.", "Sleep 73 hours.",
+        ]
+        for text in invented { XCTAssertNil(try wording(text, for: "sleep.short"), text) }
+        for text in ["Aim for seven hours.", "Three of 7 nights were short.", "Get at least 7h.", "This one matters: go to bed earlier."] {
+            XCTAssertEqual(try wording(text, for: "sleep.short"), text)
+        }
+        XCTAssertNil(try wording("Your HRV is 4.8 ms.", for: "recovery.dip"), "4.8 is not 48")
+        XCTAssertNil(try wording("Your HRV fell 48%.", for: "recovery.dip"))
+    }
+
+    func testARulesOwnWordsAreAlwaysAcceptable() throws {
+        let archive = PulseDemo.archive(today: day("2026-12-23"))
+        var facts = PulseFacts(today: day("2026-12-23"), archive: archive, metrics: .compute(archive, today: day("2026-12-23")))
+        facts.strengthDays = [day("2026-10-01"), day("2026-12-15")]
+        facts.lifts = [.init(name: "Squat", recentSets: 9, points: [(day("2026-12-01"), 100), (day("2026-12-22"), 102.5)])]
+        let found = PulseRules.evaluate(facts) + insights
+        XCTAssertGreaterThan(found.count, 4)
+        for insight in found {
+            let text = ([insight.body] + insight.evidence.map { "\($0.label): \($0.value)." }).joined(separator: " ")
+            let reply = try JSONSerialization.data(withJSONObject: ["tips": [["id": insight.id, "text": text]]])
+            XCTAssertEqual(try PulseAdvisor.parse(String(decoding: reply, as: UTF8.self), insights: [insight], week: "").texts[insight.id], text)
+        }
+    }
+
+    func testMedicalClaimsAreDropped() throws {
+        for text in ["See a doctor.", "You may be ill.", "This looks like overtraining syndrome.", "Take melatonin.", "You risk an injury."] {
+            XCTAssertNil(try wording(text, for: "sleep.short"), text)
+        }
+        XCTAssertNil(try parse(#"{"overview":"Signs of an infection.","tips":[{"id":"sleep.short","text":"Go to bed earlier."}]}"#).overview)
+    }
+
+    func testBrokenRepliesNeverReplaceTheRuleText() throws {
+        for text in [
+            #"{"tips":[{"id":"sleep.short","text":"Go to bed"#, #"{"tips":[{"id":"sleep.short"}]}"#, #"{"tips":"none"}"#, "[]", "}{",
+            #"{"overview":"Fine.","tips":null}"#, #"{"tips":[{"id":"sleep.short","text":"Earlier."}]} Hope that helps :}"#,
+        ] { XCTAssertThrowsError(try parse(text), text) }
+        XCTAssertNil(try wording("", for: "sleep.short"))
+        XCTAssertNil(try wording("  ", for: "sleep.short"))
+        XCTAssertNil(try wording(String(repeating: "a", count: 321), for: "sleep.short"))
+        XCTAssertNotNil(try wording(String(repeating: "a", count: 320), for: "sleep.short"))
+    }
+
+    func testRepeatedIdsCountOnceAndALeftOutCautionStaysOnTop() throws {
+        let advice = try parse(#"{"tips":[{"id":"sleep.short","text":"First."},{"id":"sleep.short","text":"Again."},{"id":"activity.steps","text":"Walk."}]}"#)
+        XCTAssertEqual(advice.order, ["recovery.dip", "sleep.short", "activity.steps"])
+        XCTAssertEqual(advice.texts["sleep.short"], "First.")
+        XCTAssertEqual(PulseAdvisor.apply(advice, to: insights)[0], insights[0])
+    }
+
+    func testTheWeekSaysWhoCountedTheSessions() {
+        // Lifts logged here without the watch aren't in the archive, so a bare 0 would read as a week off.
+        let week = PulseAdvisor.week(PulseArchive(), PulseMetrics(), today: day("2026-12-21"))
+        XCTAssertEqual(week, "workouts recorded by the watch 0")
+    }
+
     func testTheRequestCarriesAveragesOnly() throws {
         let today = day("2026-12-21")
         let archive = PulseDemo.archive(today: today)
         let week = PulseAdvisor.week(archive, .compute(archive, today: today), today: today)
         let body = String(decoding: try PulseAdvisor.requestBody(insights, week: week, models: ["m"]), as: UTF8.self)
         XCTAssertTrue(body.contains("average HRV"))
-        for secret in ["2026", "Strength\"", "garmin", "ApiKey"] { XCTAssertFalse(body.contains(secret), secret) }
+        for secret in ["2026", "Strength\"", "garmin", "ApiKey", "\(today)", "\(today - 1)"] { XCTAssertFalse(body.contains(secret), secret) }
     }
 
     @MainActor
@@ -62,6 +122,11 @@ final class PulseAdvisorTests: XCTestCase {
         await model.request(insights, week: "", model: "m")
         XCTAssertNotNil(model.advice(for: insights))
         XCTAssertNil(model.advice(for: Array(insights.dropLast())))
+    }
+
+    private func wording(_ text: String, for id: String) throws -> String? {
+        let reply = try JSONSerialization.data(withJSONObject: ["tips": [["id": id, "text": text]]])
+        return try parse(String(decoding: reply, as: UTF8.self)).texts[id]
     }
 
     private func parse(_ content: String) throws -> PulseAdvisor.Advice {
