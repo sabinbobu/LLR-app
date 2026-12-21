@@ -149,6 +149,8 @@ final class StubGarmin: @unchecked Sendable {
     private(set) var startTimes: [Date] = []
     private(set) var tokenCalls = 0
     var failure: URLError?
+    /// Answers by URL instead of in order, for runs too long to script.
+    var route: (@Sendable (String) -> StubReply)?
 
     init(clock: StubClock, replies: [StubReply], tokenStatus: Int) {
         (self.clock, self.replies, self.tokenStatus) = (clock, replies, tokenStatus)
@@ -163,6 +165,10 @@ final class StubGarmin: @unchecked Sendable {
                 return (Data(Self.jwt(expiring: clock.now.addingTimeInterval(86_400)).utf8), reply(request, tokenStatus, nil))
             }
             requests.append(request)
+            if let route {
+                let next = route(request.url!.absoluteString)
+                return (Data(next.body.utf8), reply(request, next.status, next.retryAfter))
+            }
             guard !replies.isEmpty else { throw URLError(.badServerResponse) }
             let next = replies.removeFirst()
             return (Data(next.body.utf8), reply(request, next.status, next.retryAfter))

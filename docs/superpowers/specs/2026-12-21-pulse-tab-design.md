@@ -16,13 +16,15 @@ Success: open the tab in the morning, see a verdict with its reasons, and trust 
 ## Decisions
 
 - Garmin key and session token live in the Keychain. The key is typed by the user, never logged, never sent anywhere but Garmin.
-- Garmin data has its own SwiftData store (`Pulse.store`). It is a cache: if it won't open it is set aside and refetched, and
-  the workout store's schema does not change.
+- Garmin data has its own store, a JSON file (`PulseArchive`), not SwiftData: two years is a few hundred kilobytes, always read
+  whole, and refetchable, so it needs no schema or migrations. If it won't open it is refetched. The workout store does not change.
 - Raw-first sync: every response is saved to disk before it is parsed, so a fixed parser can replay it. Raw files and the
   store are excluded from backup.
-- 28-day windows walked backwards, one request start per second, a request budget per run, resumable per stream. A stream
-  ends at the start date or after three empty windows.
-- Field names come only from Garmin-mcp's `docs/garmin-fields.md` and its scrubbed fixtures.
+- History is cut into fixed 28-day blocks, fetched newest first, one request start per second, with a request budget per run.
+  A block is refetched until two days after it ends, then marked done, so an interrupted sync or two weeks with the app closed
+  leaves no gap. History goes back two years.
+- Field names come only from Garmin-mcp's `docs/garmin-fields.md`. This repo is public, so tests use invented values in the
+  same structure, never captured responses.
 - No composite "readiness score". The verdict is a rule over HRV against band, resting HR against baseline, sleep, load
   ratio and LLR's muscle recovery, and always lists its reasons.
 - A Garmin activity overlapping an LLR workout or run is the same session: load counts once and the watch adds heart rate.
@@ -44,7 +46,7 @@ Dynamic Type, 44 pt targets, five tabs fitting a 375 pt screen.
 
 1. `LLR/Pulse/Garmin/`: `GarminClient`, `GarminToken`, endpoints; connection screen. Tests: token renewal inside an hour of
    expiry, one renewal on 401, backoff on 429 and 5xx honouring Retry-After, budget, one request per second.
-2. `PulseStore` models, parsers, raw files, `PulseSync`. Tests: fixtures parse to Garmin-mcp's values, resume, empty windows.
+2. `PulseArchive`, parsers, raw files, `PulseSync`. Tests: field mapping, malformed bodies, resume, long gaps.
 3. `PulseMetrics`: HRV band, resting HR baseline, TRIMP, ATL/CTL/TSB, load ratio, sleep regularity. Tests: Garmin-mcp's vectors.
 4. Pulse tab: verdict, four signals, not-connected / syncing / error / learning states; tab bar resized.
 5. Charts and detail screens (Swift Charts): scrubbing, 7D to 1Y ranges, personal band.

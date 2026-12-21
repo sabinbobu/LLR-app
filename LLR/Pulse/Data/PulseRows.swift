@@ -1,0 +1,64 @@
+import Foundation
+
+// Every measurement is optional: a watch left on the table is a gap, never a zero.
+
+struct PulseDay: Codable, Equatable {
+    let day: Int
+    var steps: Int?
+    var moderateMinutes: Int?
+    var vigorousMinutes: Int?
+    var restingHr: Int?
+    var stress: Int?
+    var batteryHigh: Int?
+    var batteryLow: Int?
+    var activeKcal: Int?
+}
+
+/// Filed under the morning you woke up.
+struct PulseNight: Codable, Equatable {
+    let day: Int
+    let start: Date
+    var end: Date?
+    var minutes: Double?
+    var deep: Double?
+    var light: Double?
+    var rem: Double?
+    var awake: Double?
+    var score: Int?
+    var respiration: Double?
+    /// Minutes from local midnight of the wake date; negative before midnight.
+    var bedtime: Double?
+    var wake: Double?
+}
+
+struct PulseHrv: Codable, Equatable {
+    let day: Int
+    var lastNight: Double?
+    var weekly: Double?
+    var garminLow: Double?
+    var garminHigh: Double?
+    var status: String?
+}
+
+struct PulseActivity: Codable, Equatable, Identifiable {
+    let id: String
+    let day: Int
+    let start: Date
+    var type: String?
+    var name: String?
+    var seconds: Double?
+    var metres: Double?
+    var averageHr: Int?
+    var maxHr: Int?
+    var kcal: Int?
+    /// Seconds in heart-rate zones 1–5.
+    var zones: [Double?]?
+
+    var end: Date { start.addingTimeInterval(seconds ?? 0) }
+}
+
+struct PulseVo2: Codable, Equatable {
+    let day: Int
+    let sport: String
+    let value: Double
+}
