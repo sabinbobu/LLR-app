@@ -36,9 +36,11 @@ struct PulseSync {
                 await onProgress(archive, Double(index + 1) / Double(work.count))
             } catch let error as GarminError {
                 failure = error
+                switch error {
                 // One endpoint misbehaving shouldn't cost the others; anything else would fail them all too.
-                guard case .server = error else { return (archive, Outcome(error: error, isComplete: false)) }
-                skipped.insert(item.stream)
+                case .server, .timedOut, .unreadable: skipped.insert(item.stream)
+                default: return (archive, Outcome(error: error, isComplete: false))
+                }
             }
         }
         if failure == nil {
