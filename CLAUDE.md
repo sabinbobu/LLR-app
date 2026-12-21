@@ -48,7 +48,7 @@ Accounts, cloud sync, social features (leaderboards, friend comparisons), AI-gen
 
 ## Stack
 - Swift 5.9+, SwiftUI, iOS 17+ minimum
-- SwiftData for persistence (no backend). The only network calls are Garmin's (`LLR/Pulse/Garmin/GarminClient.swift`, with the user's own Garmin key) and Fuel's OpenRouter requests (`LLR/Logic/OpenRouterClient.swift`), made with the user's own key and only when they tap: one request for a text estimate, two for a photo (vision identifies ingredients, the user corrects them, then a text-only request returns macros; the second carries no image); nothing else about them leaves the device. Device backup (iCloud/Finder) includes the SwiftData store and `ExerciseMedia` files alike (`Backend/ is a Cloudflare Worker + D1 exercise API the app does not call; see `Backend/README.md`)
+- SwiftData for persistence (no backend). The only network calls are Garmin's (`LLR/Pulse/Garmin/GarminClient.swift`, with the user's own Garmin key) and Fuel's OpenRouter requests (`LLR/Logic/OpenRouterClient.swift`), made with the user's own key and only when they tap: one request for a text estimate, two for a photo (vision identifies ingredients, the user corrects them, then a text-only request returns macros; the second carries no image); and, if switched on, one per tap for Pulse suggestions (rule results and 7-day averages, `LLR/Pulse/Insights/PulseAdvisor.swift`); nothing else about them leaves the device. Device backup (iCloud/Finder) includes the SwiftData store and `ExerciseMedia` files alike (`Backend/ is a Cloudflare Worker + D1 exercise API the app does not call; see `Backend/README.md`)
 - Swift Charts for progress graphs
 - XCTest for logic; no UI tests until v1 is usable
 - No third-party dependencies unless unavoidable

@@ -1,7 +1,7 @@
 import Foundation
 
-/// The app's only network client. It talks to OpenRouter with the user's own key, and only when
-/// they ask for a food estimate — nothing else about them leaves the device.
+/// Talks to OpenRouter with the user's own key, and only when they ask: for a food estimate, or for
+/// AI wording of Pulse suggestions once they have switched that on.
 enum OpenRouterClient {
     static let endpoint = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
     static let modelsEndpoint = URL(string: "https://openrouter.ai/api/v1/models")!
@@ -101,7 +101,7 @@ enum OpenRouterClient {
             .sorted()
     }
 
-    private static func send(_ request: URLRequest) async throws -> Data {
+    static func send(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {

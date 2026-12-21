@@ -24,6 +24,7 @@
 		0B811A02646C1DF09540F3E3 /* ExploreRoutinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179779FD810E96090A262415 /* ExploreRoutinesView.swift */; };
 		0E651C7C688FE7DF0E1FBA04 /* SetFieldEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95085ADA957CDC5640F4378 /* SetFieldEdit.swift */; };
 		0ECEB77D514C1D44B5EE9043 /* KinetoPainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD09F54D651C748FC7E712B0 /* KinetoPainTests.swift */; };
+		0F4AA8F5BD4991DA0E1E9EF0 /* PulseAdviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994281FB104BDA9B9D7C01B0 /* PulseAdviceModel.swift */; };
 		1139DD83EAED7C1CC1589306 /* RoutineLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0C4BDF6D18DA68542E4027 /* RoutineLibrary.swift */; };
 		11EEBCD0CA43A047470D574B /* BodyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEA6C2D0516305F7F05D734 /* BodyView.swift */; };
 		125DF2ED7011DAB3BAF50033 /* MacroEnergyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EA8DCD1181B46DBE5E1CEFA /* MacroEnergyTests.swift */; };
@@ -56,6 +57,7 @@
 		1E15CD9252199EB3C6D92197 /* StructuralBalanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D620E148B7BDF52CF070D70 /* StructuralBalanceTests.swift */; };
 		1F2B5E9774AB38C2DF9FA072 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63008AC997A76538CFCF76F9 /* RootView.swift */; };
 		2037362F7E9907E253E37AE8 /* MacroRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B826C604CF9F6D93EEDBEAEB /* MacroRing.swift */; };
+		204D86D915E1C7045983DBD7 /* PulseAdvisorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ACBAC96ED0A546402369B41 /* PulseAdvisorTests.swift */; };
 		211276FF61E60DEEF5DC668C /* WorkoutExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23D2F18A2362F4EC51FEE02 /* WorkoutExport.swift */; };
 		21405A366E08DC0895CBD3D2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1201A477ABCEF26BF2C919F9 /* Theme.swift */; };
 		21647C201A3488C50B0EFF41 /* RestTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F678BFB42E0E6E78A02540B3 /* RestTimer.swift */; };
@@ -98,6 +100,7 @@
 		414A1F15C7939BB9A4BE5EF7 /* Progression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DCCC381BAE781DD4345B27A /* Progression.swift */; };
 		41714C417C7E3B8609BB9778 /* WorkoutCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F355599B575C5E07A2F7DE /* WorkoutCSV.swift */; };
 		43906793FAAD9D5BD7BE2766 /* WorkoutCardModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A9437CE5DEC2BBB441E374 /* WorkoutCardModelTests.swift */; };
+		43D0EE3D1E72DCAAB0C17385 /* PulseAISection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740E2A8A540225BE5E3B1A7E /* PulseAISection.swift */; };
 		43D1501567037B96D5A4CDA5 /* NutritionTargetsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F77E32596F2721CA407AFA7 /* NutritionTargetsTests.swift */; };
 		4444D35F796A3CB248873156 /* LiveWorkoutContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A24A79C249DE1FE791A19C /* LiveWorkoutContentTests.swift */; };
 		44C9E041E63892B21A966E00 /* ExerciseMediaViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79B7D8D410E530D78B17EBF /* ExerciseMediaViewer.swift */; };
@@ -261,6 +264,7 @@
 		A16E7B61B0433413E9F0DECA /* ExerciseMediaSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31042A4A184C5E8D15569B92 /* ExerciseMediaSessionTests.swift */; };
 		A1E36053EA8844B92A756A11 /* ExerciseProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E26A629190F8821CBA070A /* ExerciseProgressView.swift */; };
 		A20E329E67C2B716A9190AA8 /* WorkoutCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BEADC5D53A88A7B1C0C755 /* WorkoutCardModel.swift */; };
+		A423F502ABC1149DEE33FDDA /* PulseAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533E4D1EAD1AC0B791047D54 /* PulseAdvisor.swift */; };
 		A4929E4A3A2AE8CF90E6B93D /* ActiveWorkoutModel+Superset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCAB0C8FC47CE3F78CE4DEB /* ActiveWorkoutModel+Superset.swift */; };
 		A4B73FB86B11F0C09EFBD983 /* PulseDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7140D37525312DF0021B1778 /* PulseDataTests.swift */; };
 		A4BF168695C18DA490CF1897 /* GenderStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F2CEF46A7499F63924D409 /* GenderStep.swift */; };
@@ -538,6 +542,7 @@
 		3A4A564CC7F1ADDED12FF5AF /* ActiveWorkoutModel+Reorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActiveWorkoutModel+Reorder.swift"; sourceTree = "<group>"; };
 		3A709A23459AB52F244F117A /* ActiveWorkoutModel+Undo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActiveWorkoutModel+Undo.swift"; sourceTree = "<group>"; };
 		3A9986E95120AE7D64D450A0 /* PulseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseDetailView.swift; sourceTree = "<group>"; };
+		3ACBAC96ED0A546402369B41 /* PulseAdvisorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseAdvisorTests.swift; sourceTree = "<group>"; };
 		3B0E90E7456BE4A42735128A /* exercises.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = exercises.json; sourceTree = "<group>"; };
 		3B0F1BC0C8A8380F17030D9C /* KinetoCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoCatalog.swift; sourceTree = "<group>"; };
 		3B3305C583FC067FE49CA0B1 /* MeasurementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasurementsView.swift; sourceTree = "<group>"; };
@@ -578,6 +583,7 @@
 		500A0111769961A3BE2B3102 /* ThemeContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeContrastTests.swift; sourceTree = "<group>"; };
 		502FE595D319115C1412C00C /* RestDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestDuration.swift; sourceTree = "<group>"; };
 		50B17B40C82F7BCD180B683C /* ProgressPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressPhotosView.swift; sourceTree = "<group>"; };
+		533E4D1EAD1AC0B791047D54 /* PulseAdvisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseAdvisor.swift; sourceTree = "<group>"; };
 		5341E70C1FC5F4DF95A7E9F5 /* ImageDownscale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageDownscale.swift; sourceTree = "<group>"; };
 		534592EAED0F1CD4A99F157E /* MuscleExplorerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuscleExplorerTests.swift; sourceTree = "<group>"; };
 		540403B8DA6D826608E6B774 /* RunSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunSummaryCard.swift; sourceTree = "<group>"; };
@@ -632,6 +638,7 @@
 		729414FC312446058AB87655 /* RoutineLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineLibraryTests.swift; sourceTree = "<group>"; };
 		72AAD3CD7F24E25BDCD4FB2E /* WorkoutCSVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutCSVTests.swift; sourceTree = "<group>"; };
 		731D78D6D20E9368E03D13FD /* PulseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseView.swift; sourceTree = "<group>"; };
+		740E2A8A540225BE5E3B1A7E /* PulseAISection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseAISection.swift; sourceTree = "<group>"; };
 		7433FC16C2B8BDA2E669E363 /* TimedWarmup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimedWarmup.swift; sourceTree = "<group>"; };
 		75850E5566644BB4C9A4935D /* WorkoutImporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutImporterTests.swift; sourceTree = "<group>"; };
 		758BC0F050C3FEFF14D7C567 /* RestTimerPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimerPicker.swift; sourceTree = "<group>"; };
@@ -689,6 +696,7 @@
 		9812B0F557BDCB5BFB7B267D /* FoodLogTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLogTimeTests.swift; sourceTree = "<group>"; };
 		9843D25F58A6A2331C940AF9 /* PulseSuggestionsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseSuggestionsCard.swift; sourceTree = "<group>"; };
 		9883438CDCA033395A392EC0 /* PulseSessionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseSessionCard.swift; sourceTree = "<group>"; };
+		994281FB104BDA9B9D7C01B0 /* PulseAdviceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseAdviceModel.swift; sourceTree = "<group>"; };
 		99669C5C4D5B043CB16A327A /* BodyMapData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMapData.swift; sourceTree = "<group>"; };
 		9A884C1AD0F3761720F8DB1D /* PulseSleepChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseSleepChart.swift; sourceTree = "<group>"; };
 		9AF4EE7535300F237A6E3CFB /* KinetoSourcesList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoSourcesList.swift; sourceTree = "<group>"; };
@@ -994,6 +1002,9 @@
 		55B8F4057376BD9DCFA7C066 /* Insights */ = {
 			isa = PBXGroup;
 			children = (
+				994281FB104BDA9B9D7C01B0 /* PulseAdviceModel.swift */,
+				533E4D1EAD1AC0B791047D54 /* PulseAdvisor.swift */,
+				740E2A8A540225BE5E3B1A7E /* PulseAISection.swift */,
 				01FC83B9F4883402FA4FED70 /* PulseFacts+Workouts.swift */,
 				A842B274BA057B4E31630C71 /* PulseInsight.swift */,
 				4A8D2B3139E55C6A5136E1D3 /* PulseRules.swift */,
@@ -1183,6 +1194,7 @@
 				6707779432D0BD451BFED112 /* ProfileHeaderStatsTests.swift */,
 				6546C7E09236686A81989769 /* ProgressionRulesTests.swift */,
 				CE1108D46B3F9C245B163935 /* ProgressionTests.swift */,
+				3ACBAC96ED0A546402369B41 /* PulseAdvisorTests.swift */,
 				7140D37525312DF0021B1778 /* PulseDataTests.swift */,
 				BEF5ED87291114C595CEC8E7 /* PulseMatcherTests.swift */,
 				3F0390815BD8C71D1C3B1DD5 /* PulseMetricsTests.swift */,
@@ -1692,6 +1704,7 @@
 				3A7D0973906DFA087FC8DB85 /* ProfileHeaderStatsTests.swift in Sources */,
 				A021139A19DC013412458D84 /* ProgressionRulesTests.swift in Sources */,
 				1B6F0D8092EC2BE88F429F5F /* ProgressionTests.swift in Sources */,
+				204D86D915E1C7045983DBD7 /* PulseAdvisorTests.swift in Sources */,
 				A4B73FB86B11F0C09EFBD983 /* PulseDataTests.swift in Sources */,
 				8CAEFB8902332CCAAB455A97 /* PulseMatcherTests.swift in Sources */,
 				8DA5C8166F96C7CEC671D79D /* PulseMetricsTests.swift in Sources */,
@@ -1922,6 +1935,9 @@
 				414A1F15C7939BB9A4BE5EF7 /* Progression.swift in Sources */,
 				FE01F8266C12F2CE05E27C1F /* ProgressionMenu.swift in Sources */,
 				985EB399621B75713332B9EA /* ProgressionReason.swift in Sources */,
+				43D0EE3D1E72DCAAB0C17385 /* PulseAISection.swift in Sources */,
+				0F4AA8F5BD4991DA0E1E9EF0 /* PulseAdviceModel.swift in Sources */,
+				A423F502ABC1149DEE33FDDA /* PulseAdvisor.swift in Sources */,
 				57CC49DB7106DDD3EDE971B4 /* PulseArchive.swift in Sources */,
 				ED85BD48AAF544B4F911E0FF /* PulseBaselines.swift in Sources */,
 				23F8F41031DA5290EA38655B /* PulseChartStyle.swift in Sources */,

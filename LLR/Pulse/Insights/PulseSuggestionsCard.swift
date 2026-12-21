@@ -5,6 +5,9 @@ struct PulseSuggestionsCard: View {
     let model: PulseModel
     @Query private var workouts: [Workout]
     @AppStorage(StorageKey.weightUnit) private var unit: WeightUnit = .kg
+    @AppStorage(StorageKey.pulseAI) private var aiEnabled = false
+    @AppStorage(StorageKey.fuelModel) private var aiModel = OpenRouterClient.defaultModel
+    @State private var advisor = PulseAdviceModel()
     @State private var showingAll = false
 
     init(model: PulseModel) {
@@ -15,9 +18,13 @@ struct PulseSuggestionsCard: View {
     }
 
     var body: some View {
-        let insights = PulseRules.evaluate(PulseFacts(archive: model.archive, metrics: model.metrics, today: model.today, workouts: workouts, unit: unit))
+        let found = PulseRules.evaluate(PulseFacts(archive: model.archive, metrics: model.metrics, today: model.today, workouts: workouts, unit: unit))
+        let advice = aiEnabled ? advisor.advice(for: found) : nil
+        let insights = advice.map { PulseAdvisor.apply($0, to: found) } ?? found
         VStack(alignment: .leading, spacing: 16) {
             Text("Suggestions").font(.headline)
+            if let overview = advice?.overview { Text(overview).font(.subheadline) }
+            if aiEnabled, let problem = advisor.problem { Text(problem).font(.footnote).foregroundStyle(.secondary) }
             if insights.isEmpty {
                 Text("Nothing needs changing right now.").font(.subheadline).foregroundStyle(.secondary)
             }
@@ -28,6 +35,18 @@ struct PulseSuggestionsCard: View {
             if insights.count > 3 {
                 Button(showingAll ? "Show fewer" : "Show all \(insights.count)") { withAnimation { showingAll.toggle() } }
                     .buttonStyle(.quietRole)
+            }
+            if aiEnabled, !found.isEmpty {
+                if advice != nil {
+                    Text("Worded by AI. The findings and numbers come from your data.").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Button(advisor.isAsking ? "Rewording…" : "Reword with AI") {
+                        let week = PulseAdvisor.week(model.archive, model.metrics, today: model.today)
+                        Task { await advisor.request(found, week: week, model: aiModel) }
+                    }
+                    .buttonStyle(.secondaryRole)
+                    .disabled(advisor.isAsking)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
