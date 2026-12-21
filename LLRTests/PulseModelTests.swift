@@ -81,6 +81,43 @@ final class PulseModelTests: XCTestCase {
         XCTAssertTrue(server.requests.isEmpty)
     }
 
+    func testHeartRateIsCutToTheSessionAndFetchedOnceForAPastDay() async throws {
+        let server = garmin()
+        let start = clock.now.addingTimeInterval(-3 * 86_400)
+        let ms = Int(start.timeIntervalSince1970 * 1000)
+        server.route = { _ in StubReply(200, "{\"heartRateValues\":[[\(ms - 60_000),60],[\(ms + 60_000),120],[\(ms + 7_200_000),70]]}") }
+        let model = model(server)
+        let activity = PulseActivity(id: "a", day: PulseDate.day(of: start), start: start, seconds: 3600)
+        let first = try await model.heartRate(during: activity)
+        XCTAssertEqual(first.map(\.bpm), [120])
+        let used = server.requests.count
+        let second = try await model.heartRate(during: activity)
+        XCTAssertEqual(second, first)
+        XCTAssertEqual(server.requests.count, used)
+    }
+
+    func testACutShortBackgroundRefreshKeepsWhatArrived() async {
+        let server = garmin()
+        let model = model(server)
+        let refresh = Task { await model.refreshInBackground() }
+        while server.requests.count < 5 { await Task.yield() }
+        refresh.cancel()
+        await refresh.value
+        XCTAssertNil(model.progress)
+        XCTAssertNil(model.problem)
+        XCTAssertFalse(files.load().isEmpty)
+    }
+
+    func testTheNextBackgroundRunAimsForTheMorning() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Bucharest")!
+        func next(_ hour: Int) -> Int {
+            let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: hour))!
+            return calendar.component(.hour, from: PulseBackground.nextRun(after: now, calendar: calendar))
+        }
+        XCTAssertEqual([next(22), next(3), next(9)], [6, 6, 13])
+    }
+
     private func garmin(status: Int = 200) -> StubGarmin {
         let server = StubGarmin(clock: clock, replies: [], tokenStatus: 200)
         let date = PulseDate.string(PulseDate.day(of: clock.now))

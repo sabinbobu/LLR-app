@@ -38,7 +38,10 @@ struct MainTabView: View {
         // Catches anything Finish's own sync could have missed (e.g. a Lock Screen set logged
         // right before backgrounding) so the widget is never more than one background away from fresh.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { TrainingSnapshotSync.sync(context: context) }
+            if phase == .background {
+                TrainingSnapshotSync.sync(context: context)
+                PulseBackground.schedule()
+            }
         }
         // Outermost, so the workout cover and the summary sheet see it too: presented content
         // inherits only what is set outside the modifier that presents it. The summary reads it

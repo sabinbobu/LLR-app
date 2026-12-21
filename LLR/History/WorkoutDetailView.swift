@@ -93,6 +93,9 @@ struct WorkoutDetailView: View {
             if workout.section == .gym {
                 WorkoutInsightsCard(workout: workout)
             }
+            if PulseModel.shared.isConnected {
+                PulseSessionCard(workout: workout)
+            }
             ForEach(workout.orderedExercises) { entry in
                 Section(entry.exercise?.name ?? "Exercise") {
                     ForEach(rows(for: entry)) { row in

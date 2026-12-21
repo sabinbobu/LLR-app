@@ -131,6 +131,6 @@ struct PulseSummary: Equatable {
 
     static func duration(_ minutes: Double) -> String {
         let total = Int(minutes.rounded())
-        return "\(total / 60) h \(total % 60) min"
+        return total < 60 ? "\(total) min" : "\(total / 60) h \(total % 60) min"
     }
 }

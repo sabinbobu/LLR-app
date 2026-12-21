@@ -29,6 +29,7 @@ struct GarminConnectionView: View {
                     Button("Disconnect", role: .destructive) { confirmingDisconnect = true }
                 }
             }
+            PulseAISection()
         }
         .navigationTitle("Garmin")
         .navigationBarTitleDisplayMode(.inline)

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PulseTodayView: View {
     let summary: PulseSummary
+    let model: PulseModel
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -19,8 +20,19 @@ struct PulseTodayView: View {
 
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
         LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(summary.signals) { PulseSignalTile(signal: $0) }
+            ForEach(summary.signals) { signal in
+                NavigationLink {
+                    LazyDestination { PulseDetailView(kind: signal.kind, model: model) }
+                } label: {
+                    PulseSignalTile(signal: signal)
+                }
+                .buttonStyle(.plain)
+            }
         }
+        PulseMuscleCard()
+        PulseSuggestionsCard(model: model)
+        PulseTrendCard(kind: .hrv, model: model)
+        PulseTrendCard(kind: .sleep, model: model)
     }
 }
 

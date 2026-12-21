@@ -9,6 +9,8 @@ struct PulseView: View {
             ScrollView {
                 VStack(spacing: 20) { content }
                     .padding()
+                    // The shared margin alone leaves the last card partly behind the tab bar.
+                    .padding(.bottom, 40)
             }
             .background(Theme.background)
             .navigationTitle("Pulse")
@@ -34,7 +36,7 @@ struct PulseView: View {
         } else {
             PulseSyncStatus(model: model)
             if !model.archive.isEmpty {
-                PulseTodayView(summary: PulseSummary(archive: model.archive, metrics: model.metrics, today: model.today))
+                PulseTodayView(summary: PulseSummary(archive: model.archive, metrics: model.metrics, today: model.today), model: model)
             }
         }
     }

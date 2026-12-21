@@ -24,6 +24,7 @@ struct RunDetailView: View {
                 if let km = workout.distanceKm, workout.duration > 0 {
                     RunEffectView(km: km, seconds: workout.duration)
                 }
+                PulseSessionCard(workout: workout)
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
