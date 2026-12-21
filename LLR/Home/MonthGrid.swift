@@ -34,7 +34,11 @@ struct MonthGrid: View {
             Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                 .accessibilityLabel("Previous month")
             Spacer()
-            Text(month.formatted(.dateTime.month(.wide).year())).font(.subheadline.weight(.semibold))
+            Text(month.formatted(.dateTime.month(.wide).year()))
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                // At the largest size "September" is wider than the gap between the 44 pt arrows.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility4)
             Spacer()
             Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44) }
                 .disabled(isCurrentMonth)
@@ -49,6 +53,8 @@ struct MonthGrid: View {
                 Text(letter).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
         }
+        // Matches the grid below, so the letters never outgrow their dates.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var grid: some View {
@@ -62,6 +68,8 @@ struct MonthGrid: View {
                 }
             }
         }
+        // Seven columns and 36 pt circles can't widen, so larger dates would truncate to "…".
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var summary: some View {
