@@ -4,14 +4,7 @@ import SwiftUI
 struct PulseSignalTile: View {
     let signal: PulseSummary.Signal
 
-    private var title: String {
-        switch signal.kind {
-        case .hrv: "HRV"
-        case .restingHr: "Resting HR"
-        case .sleep: "Sleep"
-        case .load: "Load"
-        }
-    }
+    private var title: String { signal.kind.title }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
