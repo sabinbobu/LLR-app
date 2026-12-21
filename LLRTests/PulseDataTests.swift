@@ -1,0 +1,191 @@
+import XCTest
+@testable import LLR
+
+/// Invented values in the structure Garmin-mcp documents; this repo is public, so no captured data.
+final class PulseParserTests: XCTestCase {
+    func testDays() {
+        let rows = PulseParser.days(Data(#"""
+        {"data":[{"calendarDate":"2026-03-02","movement":{"steps":{"value":8123}},"intensityMinutes":{"moderate":12,"vigorous":30},
+        "heartRate":{"restingValue":50},"stress":{"avgLevel":27},"bodyBattery":{"maxValue":88,"minValue":21},"calories":{"burnedActive":640.4}},
+        {"calendarDate":"2026-03-03"},{"calendarDate":"2026-02-31"},{"steps":1}]}
+        """#.utf8))
+        XCTAssertEqual(rows, [
+            PulseDay(day: day("2026-03-02"), steps: 8123, moderateMinutes: 12, vigorousMinutes: 30, restingHr: 50, stress: 27,
+                     batteryHigh: 88, batteryLow: 21, activeKcal: 640),
+            PulseDay(day: day("2026-03-03")),
+        ])
+    }
+
+    func testNightTimesAreMinutesFromLocalMidnight() throws {
+        let midnight = Double(day("2026-03-02")) * 86_400_000
+        let body = """
+        [{"calendarDate":"2026-03-02","sleepStartTimestampGMT":\(midnight - 9_000_000),"sleepEndTimestampGMT":\(midnight + 18_000_000),
+        "sleepStartTimestampLocal":\(midnight - 1_800_000),"sleepEndTimestampLocal":\(midnight + 25_200_000),"sleepTimeSeconds":25200,
+        "deepSleepSeconds":5400,"lightSleepSeconds":14400,"remSleepSeconds":5400,"awakeSleepSeconds":1800,
+        "averageRespirationValue":14,"sleepScores":{"overall":{"value":81}}},
+        {"calendarDate":"2026-03-03","sleepStartTimestampGMT":null}]
+        """
+        let rows = PulseParser.nights(Data(body.utf8))
+        XCTAssertEqual(rows.count, 1, "a night with no start was not slept in the watch")
+        let night = try XCTUnwrap(rows.first)
+        XCTAssertEqual(night.minutes, 420)
+        XCTAssertEqual(night.score, 81)
+        XCTAssertEqual(night.bedtime, -30)
+        XCTAssertEqual(night.wake, 420)
+        XCTAssertEqual((night.deep ?? 0) + (night.light ?? 0) + (night.rem ?? 0), 420)
+    }
+
+    func testHrvAndVo2() {
+        let hrv = PulseParser.hrv(Data(#"{"hrvSummaries":[{"calendarDate":"2026-03-02","lastNightAvg":61,"weeklyAvg":58,"baseline":{"balancedLow":50,"balancedUpper":70},"status":"BALANCED"},{"calendarDate":"2026-03-03","lastNightAvg":null}]}"#.utf8))
+        XCTAssertEqual(hrv, [PulseHrv(day: day("2026-03-02"), lastNight: 61, weekly: 58, garminLow: 50, garminHigh: 70, status: "BALANCED"),
+                             PulseHrv(day: day("2026-03-03"))])
+        let vo2 = PulseParser.vo2(Data(#"[{"generic":{"calendarDate":"2026-03-02","sport":"RUNNING","vo2MaxPreciseValue":48.6,"vo2MaxValue":49},"cycling":null},{"generic":null}]"#.utf8))
+        XCTAssertEqual(vo2, [PulseVo2(day: day("2026-03-02"), sport: "running", value: 48.6)])
+    }
+
+    func testActivity() throws {
+        let row = try XCTUnwrap(PulseParser.activities(Data(activityPage(ids: [7]).utf8)).first)
+        XCTAssertEqual(row.id, "7")
+        XCTAssertEqual(row.day, day("2026-03-02"))
+        XCTAssertEqual(row.start, Date(timeIntervalSince1970: Double(day("2026-03-02")) * 86_400 + 17 * 3600))
+        XCTAssertEqual(row.type, "running")
+        XCTAssertEqual(row.end.timeIntervalSince(row.start), 1800)
+        XCTAssertEqual(row.zones, [60, 120, nil, nil, nil])
+    }
+
+    func testUnexpectedBodiesGiveNoRows() {
+        for body in ["", "null", "[]", "{}", "[{\"any\":1}]", "\"x\"", "3", "<html>", "{\"data\":{}}"] {
+            let data = Data(body.utf8)
+            XCTAssertTrue(PulseParser.days(data).isEmpty, body)
+            XCTAssertTrue(PulseParser.nights(data).isEmpty, body)
+            XCTAssertTrue(PulseParser.hrv(data).isEmpty, body)
+            XCTAssertTrue(PulseParser.activities(data).isEmpty, body)
+            XCTAssertTrue(PulseParser.vo2(data).isEmpty, body)
+        }
+    }
+
+    func testBooleansAndHugeNumbersAreNotMeasurements() {
+        let rows = PulseParser.days(Data(#"{"data":[{"calendarDate":"2026-03-02","movement":{"steps":{"value":1e300}},"stress":{"avgLevel":true}}]}"#.utf8))
+        XCTAssertEqual(rows, [PulseDay(day: day("2026-03-02"))])
+    }
+
+    func testDatesRoundTripAndKnowTheirWeekday() {
+        for text in ["1970-01-01", "2024-02-29", "2026-12-21", "2026-03-29"] { XCTAssertEqual(PulseDate.string(day(text)), text) }
+        XCTAssertNil(PulseDate.number("2026-1-1"))
+        XCTAssertEqual(PulseDate.weekday(day("2026-12-21")), 0) // a Monday
+        let bucharest = TimeZone(identifier: "Europe/Bucharest")!
+        // 22:30 UTC is already the next day in Bucharest.
+        XCTAssertEqual(PulseDate.day(of: Date(timeIntervalSince1970: Double(day("2026-12-20")) * 86_400 + 81_000), in: bucharest), day("2026-12-21"))
+        XCTAssertEqual(PulseDate.day(of: PulseDate.date(day("2026-03-29"), in: bucharest), in: bucharest), day("2026-03-29"))
+    }
+}
+
+final class PulseSyncTests: XCTestCase {
+    private var files: PulseFiles!
+    private let today = day("2026-12-21")
+
+    override func setUp() {
+        files = PulseFiles(folder: .temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory))
+    }
+
+    override func tearDown() { files.erase() }
+
+    func testFirstRunCoversTwoYearsAndSettlesOldBlocks() async throws {
+        let (archive, outcome, server) = try await sync(PulseArchive())
+        XCTAssertEqual(outcome, .init(error: nil, isComplete: true))
+        XCTAssertNotNil(archive.lastSync)
+        XCTAssertLessThanOrEqual(server.requests.count, 150, "a first sync should fit one run's budget")
+        // A second run the same day only asks for what can still change.
+        let (_, _, again) = try await sync(archive)
+        XCTAssertLessThanOrEqual(again.requests.count, 10)
+    }
+
+    func testNewestDataComesFirst() async throws {
+        let (_, _, server) = try await sync(PulseArchive())
+        XCTAssertTrue(server.requests[0].url!.absoluteString.contains("endDate=2026-12-21"))
+    }
+
+    func testAStoppedSyncResumesWithoutRefetching() async throws {
+        let (partial, stopped, first) = try await sync(PulseArchive(), budget: 40)
+        XCTAssertEqual(stopped, .init(error: .budgetSpent, isComplete: false))
+        XCTAssertNil(partial.lastSync)
+        XCTAssertEqual(files.load(), partial, "what arrived is on disk")
+        let (_, done, second) = try await sync(files.load())
+        XCTAssertTrue(done.isComplete)
+        let refetched = Set(first.requests.map(\.url)).intersection(second.requests.map(\.url))
+        XCTAssertLessThanOrEqual(refetched.count, 10)
+    }
+
+    func testThreeWeeksClosedLeavesNoGap() async throws {
+        let (archive, _, _) = try await sync(PulseArchive())
+        let later = today + 21
+        let blocks = PulseSync.pending(archive, today: later).filter { $0.stream == .nights }.map(\.block)
+        let covered = Set(blocks.flatMap { Array(PulseStream.range(ofBlock: $0)) })
+        XCTAssertTrue(Set(today - PulseStream.settleDays...later).isSubset(of: covered))
+    }
+
+    func testOneBrokenEndpointDoesNotCostTheOthers() async throws {
+        let (archive, outcome, _) = try await sync(PulseArchive()) { url in url.contains("/hrv-service/") ? StubReply(404) : nil }
+        XCTAssertEqual(outcome, .init(error: .server(404), isComplete: false))
+        XCTAssertTrue(archive.settled["hrv"] == nil)
+        XCTAssertFalse(archive.settled["nights", default: []].isEmpty)
+    }
+
+    func testADeletedActivityDisappears() async throws {
+        var archive = PulseArchive()
+        let range = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02")))
+        archive.replace(.activities, in: range, with: [Data(activityPage(ids: [1, 2]).utf8)])
+        archive.replace(.activities, in: range, with: [Data(activityPage(ids: [2]).utf8)])
+        XCTAssertEqual(Array(archive.activities.keys), ["2"])
+    }
+
+    func testActivitiesArePaged() async throws {
+        let full = activityPage(ids: Array(1...100)), rest = activityPage(ids: Array(101...130))
+        let (archive, _, _) = try await sync(PulseArchive()) { url in
+            guard url.contains("/activitylist-service/"), url.contains("startDate=\(PulseDate.string(PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02"))).lowerBound))") else { return nil }
+            return StubReply(200, url.contains("start=0&") ? full : rest)
+        }
+        XCTAssertEqual(archive.activities.count, 130)
+    }
+
+    func testAnOlderParsersArchiveIsRebuiltFromRaw() throws {
+        let block = PulseStream.block(of: day("2026-03-02"))
+        try files.saveRaw([Data(activityPage(ids: [5]).utf8)], stream: .activities, block: block)
+        try files.save(PulseArchive(parserVersion: 0, settled: ["activities": [block]]))
+        let loaded = files.load()
+        XCTAssertEqual(Array(loaded.activities.keys), ["5"])
+        XCTAssertTrue(loaded.isSettled(.activities, block))
+        XCTAssertEqual(loaded.parserVersion, PulseParser.version)
+    }
+
+    func testACorruptArchiveStartsEmpty() throws {
+        try files.save(PulseArchive())
+        try Data("garbage".utf8).write(to: files.folder.appending(path: "archive.json"))
+        XCTAssertEqual(files.load(), PulseArchive())
+    }
+
+    func testFilesStayOutOfBackups() throws {
+        try files.save(PulseArchive())
+        XCTAssertEqual(try files.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
+    private func sync(_ archive: PulseArchive, budget: Int = 150,
+                      route: @escaping @Sendable (String) -> StubReply? = { _ in nil }) async throws -> (PulseArchive, PulseSync.Outcome, StubGarmin) {
+        let clock = StubClock()
+        let server = StubGarmin(clock: clock, replies: [], tokenStatus: 200)
+        server.route = { route($0) ?? StubReply(200, "[]") }
+        let client = GarminClient(credentials: StubCredentials(key: "k"), options: .init(budget: budget),
+                                  transport: { try server.respond(to: $0) }, now: { clock.now }, sleep: { clock.sleep($0) })
+        let (result, outcome) = try await PulseSync(client: client, files: files).run(archive, today: today) { _, _ in }
+        return (result, outcome, server)
+    }
+}
+
+func day(_ text: String) -> Int { PulseDate.number(text)! }
+
+private func activityPage(ids: [Int]) -> String {
+    let items = ids.map {
+        #"{"activityId":\#($0),"startTimeLocal":"2026-03-02 19:00:00","startTimeGMT":"2026-03-02 17:00:00","activityType":{"typeKey":"running"},"activityName":"Run","duration":1800,"distance":5000,"averageHR":150,"maxHR":170,"calories":400,"hrTimeInZone_1":60,"hrTimeInZone_2":120}"#
+    }
+    return "[\(items.joined(separator: ","))]"
+}
