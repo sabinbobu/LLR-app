@@ -21,5 +21,6 @@ struct LLRApp: App {
                 .tint(Theme.accent)
         }
         .modelContainer(container)
+        .backgroundTask(.appRefresh(PulseBackground.identifier)) { await PulseBackground.run() }
     }
 }

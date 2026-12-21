@@ -17,7 +17,7 @@ struct PulseSessionLoadChart: View {
             }
         }
         .chartXSelection(value: $selection)
-        .pulseAxes(range)
+        .pulseAxes(range, bars: true)
     }
 }
 

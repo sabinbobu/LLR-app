@@ -78,6 +78,17 @@ final class PulseModel {
         await running?.value
     }
 
+    /// iOS allows about 30 seconds and cancels the task when they are up; stopping the sync then
+    /// loses nothing, because every finished block is already saved.
+    func refreshInBackground() async {
+        await load()
+        await withTaskCancellationHandler {
+            await refresh()
+        } onCancel: {
+            Task { @MainActor in self.running?.cancel() }
+        }
+    }
+
     func keyChanged(_ key: String) {
         running?.cancel()
         credentials.set(key, for: GarminKeychain.keyAccount)

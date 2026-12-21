@@ -29,7 +29,7 @@ struct PulseReadout: View {
         case .hrv: "\(Int(value.rounded())) ms"
         case .restingHr: "\(Int(value.rounded())) bpm"
         case .sleep: PulseSummary.duration(value)
-        case .load: "\(Int(value.rounded()))"
+        case .load: value == 0 ? "No session" : "\(Int(value.rounded()))"
         }
     }
 

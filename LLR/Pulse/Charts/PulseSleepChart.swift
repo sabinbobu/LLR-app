@@ -26,7 +26,7 @@ struct PulseSleepChart: View {
         .chartForegroundStyleScale(["Deep": Theme.sleepDeep, "REM": Theme.sleepRem, "Light": Theme.sleepLight])
         .chartLegend(position: .bottom, alignment: .leading)
         .chartXSelection(value: $selection)
-        .pulseAxes(range)
+        .pulseAxes(range, bars: true)
     }
 
     private var selected: PulseSleepPoint? { points.nearest(to: selection) }

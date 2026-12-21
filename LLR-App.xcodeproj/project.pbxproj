@@ -264,6 +264,7 @@
 		A16E7B61B0433413E9F0DECA /* ExerciseMediaSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31042A4A184C5E8D15569B92 /* ExerciseMediaSessionTests.swift */; };
 		A1E36053EA8844B92A756A11 /* ExerciseProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E26A629190F8821CBA070A /* ExerciseProgressView.swift */; };
 		A20E329E67C2B716A9190AA8 /* WorkoutCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BEADC5D53A88A7B1C0C755 /* WorkoutCardModel.swift */; };
+		A269C03467BE9E42BACA9AF1 /* PulseBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5932E7BDD4215A8913D05BF /* PulseBackground.swift */; };
 		A423F502ABC1149DEE33FDDA /* PulseAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533E4D1EAD1AC0B791047D54 /* PulseAdvisor.swift */; };
 		A4929E4A3A2AE8CF90E6B93D /* ActiveWorkoutModel+Superset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCAB0C8FC47CE3F78CE4DEB /* ActiveWorkoutModel+Superset.swift */; };
 		A4B73FB86B11F0C09EFBD983 /* PulseDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7140D37525312DF0021B1778 /* PulseDataTests.swift */; };
@@ -524,6 +525,7 @@
 		317B69A10735826C6ABCCF96 /* KinetoSourcesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoSourcesSection.swift; sourceTree = "<group>"; };
 		31F56D511F4B30E6BFEA6EFA /* BodyMapHitTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMapHitTest.swift; sourceTree = "<group>"; };
 		324F1945BBA58C6365F93F2A /* MuscleEquipmentFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuscleEquipmentFields.swift; sourceTree = "<group>"; };
+		3279D1555C4C80B06592D048 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		32818D7795BF4B2537F9AAC2 /* RoutineBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineBuilderView.swift; sourceTree = "<group>"; };
 		33D40BEDAD584B5FADE63511 /* CompositionTiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionTiles.swift; sourceTree = "<group>"; };
 		33F4D1387F8FC8865A5858F9 /* ExerciseIconTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseIconTile.swift; sourceTree = "<group>"; };
@@ -807,6 +809,7 @@
 		DF8FBDAFA6DCC9F3E459E12D /* GarminError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminError.swift; sourceTree = "<group>"; };
 		DF997D92B3A7C05AAEBCE1F7 /* PulseTrend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTrend.swift; sourceTree = "<group>"; };
 		E44AAAAC2A2A44A988D2AE68 /* rest-tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "rest-tick.wav"; sourceTree = "<group>"; };
+		E5932E7BDD4215A8913D05BF /* PulseBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseBackground.swift; sourceTree = "<group>"; };
 		E5DA7A635D51072D7A9E3FA9 /* EffortStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortStatsTests.swift; sourceTree = "<group>"; };
 		E5F91A7632437211537828D7 /* KinetoExerciseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KinetoExerciseDetailView.swift; sourceTree = "<group>"; };
 		E5FFDB348375C2A485D45E3B /* WeightTrend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightTrend.swift; sourceTree = "<group>"; };
@@ -1283,6 +1286,7 @@
 			isa = PBXGroup;
 			children = (
 				042543042E6D7751D0CA8CFC /* Assets.xcassets */,
+				3279D1555C4C80B06592D048 /* Info.plist */,
 				CE34290EF33FE9E5E57D0A8C /* LLR.entitlements */,
 				721A1109E5171E6636CDEBE6 /* LLRApp.swift */,
 				63008AC997A76538CFCF76F9 /* RootView.swift */,
@@ -1437,6 +1441,7 @@
 			isa = PBXGroup;
 			children = (
 				7E876A8E2292B10387B9EE72 /* GarminConnectionView.swift */,
+				E5932E7BDD4215A8913D05BF /* PulseBackground.swift */,
 				9C6EA6E1B427F9F5DADC0B99 /* PulseConnectCard.swift */,
 				0B4F403EFD6DDAC1AC64BA4A /* PulseDemo.swift */,
 				3A9986E95120AE7D64D450A0 /* PulseDetailView.swift */,
@@ -1939,6 +1944,7 @@
 				0F4AA8F5BD4991DA0E1E9EF0 /* PulseAdviceModel.swift in Sources */,
 				A423F502ABC1149DEE33FDDA /* PulseAdvisor.swift in Sources */,
 				57CC49DB7106DDD3EDE971B4 /* PulseArchive.swift in Sources */,
+				A269C03467BE9E42BACA9AF1 /* PulseBackground.swift in Sources */,
 				ED85BD48AAF544B4F911E0FF /* PulseBaselines.swift in Sources */,
 				23F8F41031DA5290EA38655B /* PulseChartStyle.swift in Sources */,
 				3B987085D8A6365CBF424138 /* PulseConnectCard.swift in Sources */,
@@ -2114,6 +2120,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LLR/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LLR;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "LLR uses the camera to photograph meals so it can estimate their macros, and to add your own photos and videos to exercises.";
@@ -2224,6 +2231,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LLR/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LLR;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "LLR uses the camera to photograph meals so it can estimate their macros, and to add your own photos and videos to exercises.";

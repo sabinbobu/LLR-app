@@ -17,6 +17,14 @@ targets:
     sources: [LLR]
     dependencies:
       - target: LLRWidgets
+    # Only what INFOPLIST_KEY_ settings can't express; the rest is still generated below.
+    info:
+      path: LLR/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BGTaskSchedulerPermittedIdentifiers: [com.sabinbobu.llr.pulse-refresh]
+        UIBackgroundModes: [fetch]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sabinbobu.llr
