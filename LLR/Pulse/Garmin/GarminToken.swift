@@ -35,6 +35,11 @@ protocol GarminCredentialStore: Sendable {
     func set(_ value: String, for account: String)
 }
 
+extension GarminCredentialStore {
+    /// The archive was fetched with another key, which may be another person's.
+    var hasNewKey: Bool { value(GarminKeychain.archiveKeyAccount) != value(GarminKeychain.keyAccount) }
+}
+
 struct GarminKeychain: GarminCredentialStore {
     static let keyAccount = "garminApiKey"
     /// The key the archive was fetched with, which tells a new account's key from the same one.

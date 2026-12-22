@@ -147,6 +147,47 @@ final class PulseModelTests: XCTestCase {
         XCTAssertNotNil(model.archive.lastSync)
     }
 
+    func testANewKeyIsUsedAtOnceAndContinuesAfterAnInterruption() async {
+        let server = garmin(), answer = server.route!
+        let model = model(server)
+        await model.refresh()
+        let all = server.requests.count
+        server.route = { [unowned server] url in
+            if server.requests.count == all + 20 { server.failure = URLError(.networkConnectionLost) }
+            return answer(url)
+        }
+        model.keyChanged("other")
+        await model.activate()
+        await finish(model)
+        XCTAssertEqual(server.requests.count, all + 20, "within the hour of the old account's sync")
+        XCTAssertNil(model.archive.lastSync)
+        server.failure = nil
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+        XCTAssertLessThanOrEqual(server.requests.count, 2 * all + 10, "finished blocks are not fetched a third time")
+    }
+
+    func testHeartRateIsNotAskedForWithAnotherAccountsKey() async throws {
+        let server = garmin()
+        let model = model(server)
+        await model.refresh()
+        let used = server.requests.count
+        model.keyChanged("other")
+        let samples = try await model.heartRate(during: PulseActivity(id: "a", day: model.today - 3, start: clock.now, seconds: 3600))
+        XCTAssertTrue(samples.isEmpty)
+        XCTAssertEqual(server.requests.count, used)
+        XCTAssertNil(files.heartRate(on: model.today - 3))
+    }
+
+    func testTheDemoOpensWithoutAProblem() async {
+        let model = PulseDemo.model()
+        await model.activate()
+        await finish(model)
+        XCTAssertNil(model.problem)
+        XCTAssertNotNil(model.archive.lastSync)
+    }
+
     func testSavedDataShowsBeforeAnySync() async throws {
         var saved = PulseArchive()
         saved.days[PulseDate.day(of: clock.now)] = PulseDay(day: PulseDate.day(of: clock.now), restingHr: 50)

@@ -10,6 +10,7 @@ enum PulseStream: String, CaseIterable, Codable {
 
     static func block(of day: Int) -> Int { day / blockLength }
     static func range(ofBlock block: Int) -> ClosedRange<Int> { block * blockLength...(block + 1) * blockLength - 1 }
+    static func canSettle(_ block: Int, today: Int) -> Bool { today > range(ofBlock: block).upperBound + settleDays }
 }
 
 /// Everything parsed from Garmin. Small enough (two years is a few hundred KB) to keep in memory whole.

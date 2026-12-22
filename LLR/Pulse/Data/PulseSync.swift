@@ -25,7 +25,7 @@ struct PulseSync {
         for (index, item) in work.enumerated() where !skipped.contains(item.stream) {
             do {
                 let range = PulseStream.range(ofBlock: item.block)
-                let settles = today > range.upperBound + PulseStream.settleDays
+                let settles = PulseStream.canSettle(item.block, today: today)
                 let bodies: [Data]
                 do {
                     bodies = try await fetch(item.stream, range.lowerBound, min(range.upperBound, today))
@@ -61,7 +61,8 @@ struct PulseSync {
     static func pending(_ archive: PulseArchive, today: Int) -> [(stream: PulseStream, block: Int)] {
         let blocks = PulseStream.block(of: today - historyDays)...PulseStream.block(of: today)
         return blocks.reversed().flatMap { block in
-            PulseStream.allCases.filter { !archive.isSettled($0, block) }.map { ($0, block) }
+            // Both, because an earlier version settled blocks after only two days.
+            PulseStream.allCases.filter { !archive.isSettled($0, block) || !PulseStream.canSettle(block, today: today) }.map { ($0, block) }
         }
     }
 

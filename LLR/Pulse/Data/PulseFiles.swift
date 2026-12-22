@@ -49,6 +49,8 @@ struct PulseFiles: Sendable {
     /// Has every block fetched again. Rows stay until then; the cached heart rate can't, as no sync replaces it.
     func startOver(_ archive: inout PulseArchive) throws {
         archive.settled = [:]
+        // The last sync was the old key's; with it set, a refetch that is cut off would wait out the hour.
+        archive.lastSync = nil
         try? FileManager.default.removeItem(at: folder.appending(path: "heartrate"))
         try save(archive)
     }

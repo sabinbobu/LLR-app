@@ -84,6 +84,7 @@ final class PulseModel {
             PulseParser.heartRate(body).filter { $0.time >= activity.start && $0.time <= activity.end }
         }
         if let saved = files.heartRate(on: activity.day) { return inside(saved) }
+        guard !credentials.hasNewKey else { return [] }
         let asked = connection
         guard let body = try await makeClient().json(.heartRate(PulseDate.string(activity.day))), asked == connection else { return [] }
         // Only a finished day is final; today's would hide whatever the watch uploads later.
@@ -137,7 +138,7 @@ final class PulseModel {
     private var isDue: Bool {
         let sinceSync = archive.lastSync.map { now().timeIntervalSince($0) } ?? .infinity
         // The second limit stops a failing sync from retrying on every tab switch.
-        return sinceSync > 3600 && now().timeIntervalSince(lastAttempt) > 300
+        return (sinceSync > 3600 || credentials.hasNewKey) && now().timeIntervalSince(lastAttempt) > 300
     }
 
     private func start() {
@@ -169,7 +170,7 @@ final class PulseModel {
             let client = makeClient(), key = credentials.value(GarminKeychain.keyAccount) ?? ""
             // A new key may be another account's, whose data must not join what is here. Garmin has to
             // accept it before anything is fetched again, so a mistyped key costs nothing.
-            if credentials.value(GarminKeychain.archiveKeyAccount) != key {
+            if credentials.hasNewKey {
                 try await client.renew()
                 try Task.checkCancellation()
                 try files.startOver(&archive)
