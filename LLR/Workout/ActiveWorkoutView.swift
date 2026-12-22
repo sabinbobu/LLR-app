@@ -115,7 +115,7 @@ struct ActiveWorkoutView: View {
     }
 
     private var stats: some View {
-        HStack(spacing: 32) {
+        HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Duration").font(.caption).foregroundStyle(.secondary)
                 Text(model.workout.startedAt, style: .timer)
@@ -137,7 +137,7 @@ struct ActiveWorkoutView: View {
                         .foregroundStyle(model.workout.recordSetCount > 0 ? .yellow : .secondary)
                 }
             }
-            Spacer()
+            Spacer(minLength: 0)
             if model.workout.section == .gym {
                 Menu {
                     CategoryPicker(category: Binding(get: { model.workout.category }, set: { model.workout.category = $0 }))
@@ -152,6 +152,10 @@ struct ActiveWorkoutView: View {
             }
         }
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        // One row for five items: past this size the numbers get cut off, not bigger.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private var notesField: some View {
