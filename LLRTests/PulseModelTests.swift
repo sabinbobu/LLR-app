@@ -67,6 +67,125 @@ final class PulseModelTests: XCTestCase {
         XCTAssertNil(model.progress)
         XCTAssertFalse(FileManager.default.fileExists(atPath: files.folder.path))
         XCTAssertEqual(credentials.value(GarminKeychain.keyAccount) ?? "", "")
+        XCTAssertEqual(credentials.value(GarminKeychain.archiveKeyAccount) ?? "", "")
+    }
+
+    func testAnotherAccountsKeyReplacesEverything() async throws {
+        let server = garmin(), credentials = StubCredentials(key: "k")
+        server.route = history(restingHr: 50)
+        let model = model(server, credentials: credentials)
+        await model.refresh()
+        let blocks = model.archive.days.count, all = server.requests.count
+        try files.saveHeartRate(Data("[]".utf8), on: model.today - 3)
+        server.route = history(restingHr: 60)
+        model.keyChanged("other")
+        await model.refresh()
+        XCTAssertNil(model.problem)
+        XCTAssertEqual(server.requests.count, 2 * all, "settled blocks are fetched again")
+        XCTAssertEqual(server.tokenCalls, 2)
+        XCTAssertEqual(model.archive.days.values.map(\.restingHr), Array(repeating: 60, count: blocks))
+        XCTAssertNil(files.heartRate(on: model.today - 3))
+        XCTAssertEqual(credentials.value(GarminKeychain.archiveKeyAccount), "other")
+        await model.refresh()
+        XCTAssertLessThanOrEqual(server.requests.count - 2 * all, 10, "once is enough")
+    }
+
+    func testARejectedKeyCostsNothing() async throws {
+        let server = garmin(), credentials = StubCredentials(key: "k")
+        server.route = history(restingHr: 50)
+        let model = model(server, credentials: credentials)
+        await model.refresh()
+        let all = server.requests.count
+        await model.refresh()
+        let usual = server.requests.count - all, saved = model.archive
+        try files.saveHeartRate(Data("[]".utf8), on: model.today - 3)
+        server.tokenStatus = 401
+        model.keyChanged("typo")
+        await model.refresh()
+        XCTAssertEqual(model.problem, GarminError.badKey.localizedDescription)
+        XCTAssertEqual(model.archive, saved)
+        XCTAssertEqual(files.load(), saved)
+        XCTAssertNotNil(files.heartRate(on: model.today - 3))
+        XCTAssertEqual(credentials.value(GarminKeychain.archiveKeyAccount), "k")
+        server.tokenStatus = 200
+        model.keyChanged("k")
+        await model.refresh()
+        XCTAssertEqual(server.requests.count, all + 2 * usual)
+    }
+
+    func testAnInstallWithoutARememberedKeyRefetchesNothing() async {
+        let server = garmin()
+        await model(server).refresh()
+        let all = server.requests.count
+        let credentials = StubCredentials(key: "k")
+        await model(server, credentials: credentials).refresh()
+        XCTAssertLessThanOrEqual(server.requests.count - all, 10)
+        XCTAssertEqual(credentials.value(GarminKeychain.archiveKeyAccount), "k")
+    }
+
+    func testAnInstallWithoutARememberedKeyNoticesAnotherOneBeforeItsNextSync() async {
+        let server = garmin()
+        await model(server).refresh()
+        let all = server.requests.count
+        let model = model(server, credentials: StubCredentials(key: "k"))
+        model.keyChanged("other")
+        await model.refresh()
+        XCTAssertEqual(server.requests.count, 2 * all)
+    }
+
+    func testLosingTheConnectionWhileANewKeyIsCheckedContinuesOnTheNextVisit() async {
+        let server = garmin()
+        let model = model(server, key: nil)
+        model.keyChanged("k")
+        server.failure = URLError(.networkConnectionLost)
+        await model.activate()
+        await finish(model)
+        XCTAssertEqual(model.problem, GarminError.offline.localizedDescription)
+        server.failure = nil
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+    }
+
+    func testANewKeyIsUsedAtOnceAndContinuesAfterAnInterruption() async {
+        let server = garmin(), answer = server.route!
+        let model = model(server)
+        await model.refresh()
+        let all = server.requests.count
+        server.route = { [unowned server] url in
+            if server.requests.count == all + 20 { server.failure = URLError(.networkConnectionLost) }
+            return answer(url)
+        }
+        model.keyChanged("other")
+        await model.activate()
+        await finish(model)
+        XCTAssertEqual(server.requests.count, all + 20, "within the hour of the old account's sync")
+        XCTAssertNil(model.archive.lastSync)
+        server.failure = nil
+        await model.activate()
+        await finish(model)
+        XCTAssertNotNil(model.archive.lastSync)
+        XCTAssertLessThanOrEqual(server.requests.count, 2 * all + 10, "finished blocks are not fetched a third time")
+    }
+
+    func testHeartRateIsNotAskedForWithAnotherAccountsKey() async throws {
+        let server = garmin()
+        let model = model(server)
+        await model.refresh()
+        let used = server.requests.count
+        model.keyChanged("other")
+        let samples = try await model.heartRate(during: PulseActivity(id: "a", day: model.today - 3, start: clock.now, seconds: 3600))
+        XCTAssertTrue(samples.isEmpty)
+        XCTAssertEqual(server.requests.count, used)
+        XCTAssertNil(files.heartRate(on: model.today - 3))
+    }
+
+    func testTheDemoOpensWithoutAProblem() async {
+        let model = PulseDemo.model()
+        await model.activate()
+        await finish(model)
+        XCTAssertNil(model.problem)
+        XCTAssertNotNil(model.archive.lastSync)
     }
 
     func testSavedDataShowsBeforeAnySync() async throws {
@@ -232,6 +351,14 @@ final class PulseModelTests: XCTestCase {
     /// Waits without calling `refresh`, which would start a sync by itself.
     private func finish(_ model: PulseModel) async {
         while model.progress != nil { await Task.yield() }
+    }
+
+    /// One day in every block, so a block that was not fetched again still shows the old account.
+    private func history(restingHr: Int) -> @Sendable (String) -> StubReply {
+        { url in
+            guard url.contains("dailysummaries"), let start = url.components(separatedBy: "startDate=").last?.prefix(10) else { return StubReply(200, "[]") }
+            return StubReply(200, #"{"data":[{"calendarDate":"\#(start)","heartRate":{"restingValue":\#(restingHr)}}]}"#)
+        }
     }
 
     private func garmin(status: Int = 200) -> StubGarmin {

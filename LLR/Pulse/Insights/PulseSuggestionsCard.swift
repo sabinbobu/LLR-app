@@ -9,6 +9,9 @@ struct PulseSuggestionsCard: View {
     @AppStorage(StorageKey.fuelModel) private var aiModel = OpenRouterClient.defaultModel
     @State private var advisor = PulseAdviceModel()
     @State private var showingAll = false
+    /// Kept because computing it reads every logged set, and a sync redraws this card up to 135 times.
+    /// nil until the rules have run: before that, finding nothing means nothing.
+    @State private var result: (found: [PulseInsight], ifNone: String)?
 
     init(model: PulseModel) {
         self.model = model
@@ -17,15 +20,15 @@ struct PulseSuggestionsCard: View {
     }
 
     var body: some View {
-        let found = PulseRules.evaluate(PulseFacts(archive: model.archive, metrics: model.metrics, today: model.today, workouts: workouts, unit: unit))
+        let found = result?.found ?? []
         let advice = aiEnabled ? advisor.advice(for: found) : nil
         let insights = advice.map { PulseAdvisor.apply($0, to: found) } ?? found
         VStack(alignment: .leading, spacing: 16) {
             Text("Suggestions").font(.headline)
             if let overview = advice?.overview { Text(overview).font(.subheadline) }
             if aiEnabled, let problem = advisor.problem { Text(problem).font(.footnote).foregroundStyle(.secondary) }
-            if insights.isEmpty {
-                Text("Nothing needs changing right now.").font(.subheadline).foregroundStyle(.secondary)
+            if insights.isEmpty, let result {
+                Text(result.ifNone).font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(showingAll ? insights : Array(insights.prefix(3))) { insight in
                 if insight.id != insights.first?.id { Divider() }
@@ -50,6 +53,16 @@ struct PulseSuggestionsCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
+        .task(id: PulseFacts.fingerprint(archive: model.archive, today: model.today, isSyncing: model.progress != nil, workouts: workouts, unit: unit)) {
+            evaluate()
+        }
+    }
+
+    private func evaluate() {
+        // The sync's end runs this again, so halfway through one only a first result is worth computing.
+        guard result == nil || model.progress == nil else { return }
+        let facts = PulseFacts(archive: model.archive, metrics: model.metrics, today: model.today, workouts: workouts, unit: unit)
+        result = (PulseRules.evaluate(facts), PulseSummary.noSuggestions(model.archive))
     }
 }
 

@@ -25,11 +25,19 @@ struct PulseSync {
         for (index, item) in work.enumerated() where !skipped.contains(item.stream) {
             do {
                 let range = PulseStream.range(ofBlock: item.block)
-                let bodies = try await fetch(item.stream, range.lowerBound, min(range.upperBound, today))
+                let settles = PulseStream.canSettle(item.block, today: today)
+                let bodies: [Data]
+                do {
+                    bodies = try await fetch(item.stream, range.lowerBound, min(range.upperBound, today))
+                } catch GarminError.server(let status) where settles && Self.isRefusal(status) {
+                    // Garmin can refuse dates before the account existed, and would refuse them on every later sync too.
+                    // Newest first is what makes "empty" safe: a wrong path has already failed on this stream's newest block.
+                    bodies = []
+                }
                 // Raw first: a parser mistake is then fixable without asking Garmin again.
                 try files.saveRaw(bodies, stream: item.stream, block: item.block)
                 archive.replace(item.stream, in: range, with: bodies)
-                if today > range.upperBound + PulseStream.settleDays {
+                if settles {
                     archive.settled[item.stream.rawValue, default: []].insert(item.block)
                 }
                 try files.save(archive)
@@ -53,8 +61,14 @@ struct PulseSync {
     static func pending(_ archive: PulseArchive, today: Int) -> [(stream: PulseStream, block: Int)] {
         let blocks = PulseStream.block(of: today - historyDays)...PulseStream.block(of: today)
         return blocks.reversed().flatMap { block in
-            PulseStream.allCases.filter { !archive.isSettled($0, block) }.map { ($0, block) }
+            // Both, because an earlier version settled blocks after only two days.
+            PulseStream.allCases.filter { !archive.isSettled($0, block) || !PulseStream.canSettle(block, today: today) }.map { ($0, block) }
         }
+    }
+
+    /// The excluded codes are about the key, the timing or the rate, so the same dates may be answered later.
+    private static func isRefusal(_ status: Int) -> Bool {
+        (400..<500).contains(status) && ![401, 403, 408, 425, 429].contains(status)
     }
 
     private func fetch(_ stream: PulseStream, _ first: Int, _ last: Int) async throws -> [Data] {

@@ -21,8 +21,8 @@ Success: open the tab in the morning, see a verdict with its reasons, and trust 
 - Raw-first sync: every response is saved to disk before it is parsed, so a fixed parser can replay it. Raw files and the
   store are excluded from backup.
 - History is cut into fixed 28-day blocks, fetched newest first, one request start per second, with a request budget per run.
-  A block is refetched until two days after it ends, then marked done, so an interrupted sync or two weeks with the app closed
-  leaves no gap. History goes back two years.
+  A block is refetched until 14 days after it ends, then marked done (as empty if Garmin refuses its dates), so an interrupted
+  sync, a watch that uploads up to two weeks late or two weeks with the app closed leaves no gap. History goes back two years.
 - Field names come only from Garmin-mcp's `docs/garmin-fields.md`. This repo is public, so tests use invented values in the
   same structure, never captured responses.
 - No composite "readiness score". The verdict is a rule over HRV against band, resting HR against baseline, sleep, load

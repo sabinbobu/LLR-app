@@ -28,6 +28,9 @@ struct PulseTrendPoint: Equatable, Identifiable {
     var usual: Double?
     /// Changes after every gap in `average`, so a chart can break the line there.
     var run = 0
+    /// The same for `low`/`high` and for `usual`, which go missing on other days than `average`.
+    var bandRun = 0
+    var usualRun = 0
     var id: Int { day }
 }
 
@@ -71,12 +74,24 @@ enum PulseTrend {
             point.usual = PulseStats.mean(members.compactMap(\.usual))
             return point
         } : daily
-        var run = 0
+        var run = 0, bandRun = 0, usualRun = 0
         for index in points.indices {
             if points[index].average == nil { run += 1 }
+            if points[index].low == nil || points[index].high == nil { bandRun += 1 }
+            if points[index].usual == nil { usualRun += 1 }
             points[index].run = run
+            points[index].bandRun = bandRun
+            points[index].usualRun = usualRun
         }
         return points
+    }
+
+    /// What the readout calls a mark. The current week isn't over, and its smaller total would
+    /// otherwise read as a drop.
+    static func when(_ day: Int, range: PulseRange, today: Int) -> String {
+        if range.isWeekly, day == PulseDate.monday(of: today) { return "This week so far" }
+        let date = PulseDate.date(day).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return range.isWeekly ? "Week of \(date)" : date
     }
 
     static func sleep(_ archive: PulseArchive, today: Int, range: PulseRange) -> [PulseSleepPoint] {

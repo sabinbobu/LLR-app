@@ -43,7 +43,7 @@ enum PulseDemo {
     }
 
     private final class Key: GarminCredentialStore, @unchecked Sendable {
-        func value(_ account: String) -> String? { account == GarminKeychain.keyAccount ? "demo" : nil }
+        func value(_ account: String) -> String? { account == GarminKeychain.tokenAccount ? nil : "demo" }
         func set(_ value: String, for account: String) {}
     }
 }
