@@ -4,8 +4,9 @@ enum PulseStream: String, CaseIterable, Codable {
     case days, nights, hrv, activities, vo2
 
     static let blockLength = 28
-    /// Garmin still revises a day for a while after it ends (late uploads, recomputed sleep).
-    static let settleDays = 2
+    /// A settled block is never asked for again, so a watch synced later than this leaves a permanent gap. Garmin also
+    /// recomputes sleep after the day ends. The price is about five more requests per sync for half of each month.
+    static let settleDays = 14
 
     static func block(of day: Int) -> Int { day / blockLength }
     static func range(ofBlock block: Int) -> ClosedRange<Int> { block * blockLength...(block + 1) * blockLength - 1 }

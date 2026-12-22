@@ -156,6 +156,55 @@ final class PulseSyncTests: XCTestCase {
         XCTAssertNil(archive.lastSync)
     }
 
+    func testOldHistoryGarminRefusesCountsAsEmpty() async throws {
+        let joined = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02"))).lowerBound
+        let garmin: @Sendable (String) -> StubReply? = { url in
+            if lastDay(url) < joined { return StubReply(400) }
+            return url.contains("/usersummary-service/") ? StubReply(200, #"{"data":[{"calendarDate":"\#(url.suffix(10))"}]}"#) : nil
+        }
+        let (archive, outcome, _) = try await sync(PulseArchive(), route: garmin)
+        XCTAssertEqual(outcome, .init(error: nil, isComplete: true))
+        XCTAssertNotNil(archive.lastSync)
+        XCTAssertEqual(archive.days.count, PulseStream.block(of: today) - PulseStream.block(of: joined) + 1, "one row per block since joining")
+        let (_, _, again) = try await sync(archive, route: garmin)
+        XCTAssertFalse(again.requests.contains { lastDay($0.url!.absoluteString) < joined })
+    }
+
+    func testARefusedRecentBlockIsStillAnError() async throws {
+        let oldest = PulseStream.block(of: today - PulseSync.historyDays)
+        // The newest block, then the one before it, which ended too recently to settle.
+        for last in [today, PulseStream.range(ofBlock: PulseStream.block(of: today) - 1).upperBound] {
+            let (archive, outcome, _) = try await sync(PulseArchive()) { url in
+                url.contains("/hrv-service/") && lastDay(url) == last ? StubReply(400) : nil
+            }
+            XCTAssertEqual(outcome, .init(error: .server(400), isComplete: false))
+            XCTAssertNil(archive.lastSync)
+            XCTAssertNil(archive.settled["hrv"])
+            for stream in PulseStream.allCases where stream != .hrv { XCTAssertTrue(archive.isSettled(stream, oldest), stream.rawValue) }
+        }
+    }
+
+    func testAnOldBlockThatFailsForAnotherReasonIsNotSettled() async throws {
+        let oldest = PulseStream.block(of: today - PulseSync.historyDays), last = PulseStream.range(ofBlock: oldest).upperBound
+        for status in [403, 408, 425, 500] {
+            let (archive, outcome, _) = try await sync(PulseArchive()) { url in
+                url.contains("/hrv-service/") && lastDay(url) == last ? StubReply(status) : nil
+            }
+            XCTAssertEqual(outcome, .init(error: .server(status), isComplete: false))
+            XCTAssertFalse(archive.isSettled(.hrv, oldest), "\(status)")
+        }
+    }
+
+    func testANightUploadedTenDaysAfterItsBlockEndedArrives() async throws {
+        let night = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02"))).upperBound
+        let (before, _, _) = try await sync(PulseArchive(), on: night + 9)
+        let (after, _, _) = try await sync(before, on: night + 10) { url in
+            guard url.contains("/sleep-service/"), lastDay(url) == night else { return nil }
+            return StubReply(200, #"[{"calendarDate":"\#(PulseDate.string(night))","sleepStartTimestampGMT":\#(night * 86_400_000)}]"#)
+        }
+        XCTAssertNotNil(after.nights[night])
+    }
+
     func testADeletedActivityDisappears() async throws {
         var archive = PulseArchive()
         let range = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02")))
@@ -230,19 +279,22 @@ final class PulseSyncTests: XCTestCase {
         return try await PulseSync(client: client, files: files).run(archive, today: today) { _, _ in }
     }
 
-    private func sync(_ archive: PulseArchive, budget: Int = 150,
+    private func sync(_ archive: PulseArchive, on date: Int? = nil, budget: Int = 150,
                       route: @escaping @Sendable (String) -> StubReply? = { _ in nil }) async throws -> (PulseArchive, PulseSync.Outcome, StubGarmin) {
         let clock = StubClock()
         let server = StubGarmin(clock: clock, replies: [], tokenStatus: 200)
         server.route = { route($0) ?? StubReply(200, "[]") }
         let client = GarminClient(credentials: StubCredentials(key: "k"), options: .init(budget: budget),
                                   transport: { try server.respond(to: $0) }, now: { clock.now }, sleep: { clock.sleep($0) })
-        let (result, outcome) = try await PulseSync(client: client, files: files).run(archive, today: today) { _, _ in }
+        let (result, outcome) = try await PulseSync(client: client, files: files).run(archive, today: date ?? today) { _, _ in }
         return (result, outcome, server)
     }
 }
 
 func day(_ text: String) -> Int { PulseDate.number(text)! }
+
+/// Every sync request ends with the last date it asks for, in the path or the query.
+private func lastDay(_ url: String) -> Int { day(String(url.suffix(10))) }
 
 private func activityPage(ids: [Int]) -> String {
     let items = ids.map {
