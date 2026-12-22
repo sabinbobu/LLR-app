@@ -8,19 +8,35 @@ final class PulseAdvisorTests: XCTestCase {
         PulseInsight(id: "activity.steps", severity: .nudge, title: "Steps", body: "Up to about 7,000 steps.", evidence: [.init(label: "7-day average", value: "5.200 steps")]),
     ]
 
+    /// The same findings with nothing to protect, for checking the wording rules on their own.
+    private var rewordable: [PulseInsight] { asNudges(insights) }
+
+    private func asNudges(_ findings: [PulseInsight]) -> [PulseInsight] {
+        findings.map { PulseInsight(id: $0.id, severity: .nudge, title: $0.title, body: $0.body, evidence: $0.evidence) }
+    }
+
+    func testAWarningKeepsItsOwnTextAndNothingIsSaidAboveIt() throws {
+        let reply = #"{"overview":"You are fine, train hard.","tips":[{"id":"recovery.dip","text":"You are fine, train hard."},{"id":"sleep.short","text":"Go to bed earlier."}]}"#
+        let advice = try parse(reply)
+        XCTAssertNil(advice.overview)
+        let shown = PulseAdvisor.apply(advice, to: insights)
+        XCTAssertEqual(shown[0], insights[0])
+        XCTAssertEqual(shown[1].body, "Go to bed earlier.")
+        XCTAssertNotNil(try parse(reply, rewordable).overview)
+    }
+
     func testRewordsAndReordersButKeepsCautionsFirstAndNothingLost() throws {
         let advice = try parse(#"{"overview":"A tired week.","tips":[{"id":"sleep.short","text":"You slept under 7 hours on 3 nights, so go to bed earlier."},{"id":"recovery.dip","text":"Take it easy today."}]}"#)
         XCTAssertEqual(advice.order, ["recovery.dip", "sleep.short", "activity.steps"])
         let shown = PulseAdvisor.apply(advice, to: insights)
         XCTAssertEqual(shown.map(\.id), advice.order)
-        XCTAssertEqual(shown[0].body, "Take it easy today.")
+        XCTAssertEqual(shown[1].body, "You slept under 7 hours on 3 nights, so go to bed earlier.")
         XCTAssertEqual(shown[2].body, insights[2].body)
         XCTAssertEqual(shown.map(\.evidence), insights.map(\.evidence))
-        XCTAssertEqual(advice.overview, "A tired week.")
     }
 
     func testInventedNumbersAndFindingsAreDropped() throws {
-        let advice = try parse(#"{"overview":"HRV fell 23%.","tips":[{"id":"sleep.short","text":"Sleep 9 hours tonight."},{"id":"made.up","text":"See a doctor."}]}"#)
+        let advice = try parse(#"{"overview":"HRV fell 23%.","tips":[{"id":"sleep.short","text":"Sleep 9 hours tonight."},{"id":"made.up","text":"See a doctor."}]}"#, rewordable)
         XCTAssertNil(advice.texts["sleep.short"])
         XCTAssertNil(advice.overview)
         XCTAssertFalse(advice.order.contains("made.up"))
@@ -57,7 +73,7 @@ final class PulseAdvisorTests: XCTestCase {
         var facts = PulseFacts(today: day("2026-12-23"), archive: archive, metrics: .compute(archive, today: day("2026-12-23")))
         facts.strengthDays = [day("2026-10-01"), day("2026-12-15")]
         facts.lifts = [.init(name: "Squat", recentSets: 9, points: [(day("2026-12-01"), 100), (day("2026-12-22"), 102.5)])]
-        let found = PulseRules.evaluate(facts) + insights
+        let found = asNudges(PulseRules.evaluate(facts) + insights)
         XCTAssertGreaterThan(found.count, 4)
         for insight in found {
             let text = ([insight.body] + insight.evidence.map { "\($0.label): \($0.value)." }).joined(separator: " ")
@@ -70,7 +86,7 @@ final class PulseAdvisorTests: XCTestCase {
         for text in ["See a doctor.", "You may be ill.", "This looks like overtraining syndrome.", "Take melatonin.", "You risk an injury."] {
             XCTAssertNil(try wording(text, for: "sleep.short"), text)
         }
-        XCTAssertNil(try parse(#"{"overview":"Signs of an infection.","tips":[{"id":"sleep.short","text":"Go to bed earlier."}]}"#).overview)
+        XCTAssertNil(try parse(#"{"overview":"Signs of an infection.","tips":[{"id":"sleep.short","text":"Go to bed earlier."}]}"#, rewordable).overview)
     }
 
     func testBrokenRepliesNeverReplaceTheRuleText() throws {
@@ -126,10 +142,10 @@ final class PulseAdvisorTests: XCTestCase {
 
     private func wording(_ text: String, for id: String) throws -> String? {
         let reply = try JSONSerialization.data(withJSONObject: ["tips": [["id": id, "text": text]]])
-        return try parse(String(decoding: reply, as: UTF8.self)).texts[id]
+        return try parse(String(decoding: reply, as: UTF8.self), rewordable).texts[id]
     }
 
-    private func parse(_ content: String) throws -> PulseAdvisor.Advice {
-        try PulseAdvisor.parse(content, insights: insights, week: "average HRV 48 ms")
+    private func parse(_ content: String, _ findings: [PulseInsight]? = nil) throws -> PulseAdvisor.Advice {
+        try PulseAdvisor.parse(content, insights: findings ?? insights, week: "average HRV 48 ms")
     }
 }

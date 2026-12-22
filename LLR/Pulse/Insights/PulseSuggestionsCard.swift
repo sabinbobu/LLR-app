@@ -35,9 +35,9 @@ struct PulseSuggestionsCard: View {
                 Button(showingAll ? "Show fewer" : "Show all \(insights.count)") { withAnimation { showingAll.toggle() } }
                     .buttonStyle(.quietRole)
             }
-            if aiEnabled, !found.isEmpty {
+            if aiEnabled, found.contains(where: { $0.severity != .caution }) {
                 if advice != nil {
-                    Text("Worded by AI. The findings and numbers come from your data.").font(.caption).foregroundStyle(.secondary)
+                    Text("Worded by AI, except warnings. The findings and numbers come from your data.").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Button(advisor.isAsking ? "Rewording…" : "Reword with AI") {
                         let week = PulseAdvisor.week(model.archive, model.metrics, today: model.today)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lets a language model order and reword what the rules found. It cannot add findings: anything it
+/// Lets a language model order what the rules found and reword all but the warnings. It cannot add findings: anything it
 /// returns that isn't tied to a rule, or that states a number it wasn't given, is thrown away and
 /// the rule's own text stays.
 enum PulseAdvisor {
@@ -58,6 +58,8 @@ enum PulseAdvisor {
         for tip in payload.tips where known[tip.id] != nil && !advice.order.contains(tip.id) {
             advice.order.append(tip.id)
             let insight = known[tip.id]!
+            // "Take it easier" could come back as "you're fine", and no check on the text can catch that.
+            guard insight.severity != .caution else { continue }
             let given = ([insight.title, insight.body] + insight.evidence.flatMap { [$0.label, $0.value] }).joined(separator: " | ")
             if let text = usable(tip.text, limit: 320, given: given) { advice.texts[tip.id] = text }
         }
@@ -66,6 +68,8 @@ enum PulseAdvisor {
         let missing = insights.map(\.id).filter { !advice.order.contains($0) }
         let all = advice.order + missing
         advice.order = all.filter { known[$0]?.severity == .caution } + all.filter { known[$0]?.severity != .caution }
+        // The overview is shown above the warnings, so it could contradict them just the same.
+        guard !insights.contains(where: { $0.severity == .caution }) else { return advice }
         let everything = insights.flatMap { [$0.title, $0.body] + $0.evidence.flatMap { [$0.label, $0.value] } }.joined(separator: " | ") + " | " + week
         advice.overview = payload.overview.flatMap { usable($0, limit: 320, given: everything) }
         return advice
