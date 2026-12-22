@@ -12,9 +12,8 @@ struct PulseSuggestionsCard: View {
 
     init(model: PulseModel) {
         self.model = model
-        // 400 days, as far back as Garmin-mcp's rules look.
-        let cutoff = PulseDate.date(model.today - 400)
-        _workouts = Query(filter: #Predicate<Workout> { $0.startedAt >= cutoff && $0.endedAt != nil }, sort: \.startedAt)
+        // All of them: "your highest so far" is only true against every session.
+        _workouts = Query(filter: #Predicate<Workout> { $0.endedAt != nil }, sort: \.startedAt)
     }
 
     var body: some View {
@@ -36,9 +35,9 @@ struct PulseSuggestionsCard: View {
                 Button(showingAll ? "Show fewer" : "Show all \(insights.count)") { withAnimation { showingAll.toggle() } }
                     .buttonStyle(.quietRole)
             }
-            if aiEnabled, !found.isEmpty {
+            if aiEnabled, found.contains(where: { $0.severity != .caution }) {
                 if advice != nil {
-                    Text("Worded by AI. The findings and numbers come from your data.").font(.caption).foregroundStyle(.secondary)
+                    Text("Worded by AI, except warnings. The findings and numbers come from your data.").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Button(advisor.isAsking ? "Rewording…" : "Reword with AI") {
                         let week = PulseAdvisor.week(model.archive, model.metrics, today: model.today)

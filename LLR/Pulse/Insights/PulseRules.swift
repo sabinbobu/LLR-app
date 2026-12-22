@@ -29,6 +29,7 @@ enum PulseRules {
     }
 
     static func sleepShort(_ f: PulseFacts) -> PulseInsight? {
+        guard f.archive.nights.count >= PulseBaselines.minimumDays else { return nil }
         let week = f.nights(f.today - 6...f.today).compactMap(\.minutes)
         let short = week.filter { $0 < PulseSummary.Limits.shortNightMinutes }.count
         guard short >= PulseSummary.Limits.shortNights, let mean = PulseStats.mean(week) else { return nil }
@@ -41,7 +42,8 @@ enum PulseRules {
 
     static func sleepIrregular(_ f: PulseFacts) -> PulseInsight? {
         let nights = timed(f.nights(f.today - 13...f.today))
-        guard nights.count >= 10, let bed = PulseSleep.spread(nights.map(\.bedtime)), let wake = PulseSleep.spread(nights.map(\.wake)),
+        guard f.archive.nights.count >= PulseBaselines.minimumDays, nights.count >= 10,
+              let bed = PulseSleep.spread(nights.map(\.bedtime)), let wake = PulseSleep.spread(nights.map(\.wake)),
               max(bed, wake) > 60 else { return nil }
         return PulseInsight(
             id: "sleep.irregular", severity: .nudge, title: "Your sleep times move around",
@@ -60,8 +62,9 @@ enum PulseRules {
     }
 
     static func intensityMinutes(_ f: PulseFacts) -> PulseInsight? {
-        let known = f.lastWeek.compactMap { f.archive.days[$0] }.filter { $0.moderateMinutes != nil || $0.vigorousMinutes != nil }
-        guard known.count >= 5 else { return nil }
+        let history = f.archive.days.values.filter { $0.moderateMinutes != nil || $0.vigorousMinutes != nil }
+        let known = history.filter { f.lastWeek.contains($0.day) }
+        guard history.count >= PulseBaselines.minimumDays, known.count >= 5 else { return nil }
         // A vigorous minute counts double, as in the WHO guideline.
         let total = known.reduce(0) { $0 + ($1.moderateMinutes ?? 0) + 2 * ($1.vigorousMinutes ?? 0) }
         guard total < 150 else { return nil }
@@ -86,7 +89,7 @@ enum PulseRules {
         for night in f.nights(f.today - 6...f.today).reversed() {
             guard let minutes = night.minutes, minutes < usual else { continue }
             let hard = f.archive.activities.values.contains {
-                guard let average = $0.averageHr, Double(average) >= 0.77 * maxHr else { return false }
+                guard $0.seconds != nil, let average = $0.averageHr, Double(average) >= 0.77 * maxHr else { return false }
                 return (0...3600).contains(night.start.timeIntervalSince($0.end))
             }
             guard hard else { continue }

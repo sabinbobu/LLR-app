@@ -52,10 +52,20 @@ struct PulseFiles: Sendable {
         for stream in PulseStream.allCases {
             for block in contents(rawFolder.appending(path: stream.rawValue)) {
                 guard let number = Int(block.lastPathComponent) else { continue }
-                let bodies = contents(block).compactMap { try? Data(contentsOf: $0) }
+                let pages = contents(block)
+                let bodies = pages.compactMap { try? Data(contentsOf: $0) }.filter(Self.isJSON)
+                // Damaged raw files must not cost the rows already parsed from them; ask Garmin again instead.
+                guard !pages.isEmpty, bodies.count == pages.count else {
+                    archive.settled[stream.rawValue]?.remove(number)
+                    continue
+                }
                 archive.replace(stream, in: PulseStream.range(ofBlock: number), with: bodies)
             }
         }
+    }
+
+    private static func isJSON(_ body: Data) -> Bool {
+        (try? JSONSerialization.jsonObject(with: body, options: .fragmentsAllowed)) != nil
     }
 
     func erase() { try? FileManager.default.removeItem(at: folder) }

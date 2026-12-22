@@ -5,7 +5,7 @@ import Foundation
 /// corrected parser can replay it.
 enum PulseParser {
     /// Bump when a mapping changes; the next launch replays the raw files.
-    static let version = 1
+    static let version = 2
 
     static func days(_ body: Data) -> [PulseDay] {
         items(object(json(body))?["data"]).compactMap { item in
@@ -95,8 +95,10 @@ enum PulseParser {
     private static func int(_ value: Any?) -> Int? { number(value).flatMap { Int(exactly: $0.rounded()) } }
 
     private static func number(_ value: Any?) -> Double? {
-        // JSON booleans also bridge to NSNumber and would read as 0 and 1.
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), number.doubleValue.isFinite else { return nil }
+        // JSON booleans also bridge to NSNumber and would read as 0 and 1. No field read here can be
+        // negative, so a negative number is a "not measured" marker.
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite, number.doubleValue >= 0 else { return nil }
         return number.doubleValue
     }
 
