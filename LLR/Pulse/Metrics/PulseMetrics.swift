@@ -35,8 +35,9 @@ struct PulseMetrics: Equatable {
         var loads: PulseSeries = [:]
         for activity in activities where activity.day <= today {
             // The day's own resting rate, or a typical recent one if the watch was off that night.
-            guard let average = activity.averageHr, let seconds = activity.seconds,
-                  let rest = resting[activity.day] ?? PulseStats.median(PulseStats.window(resting, ending: activity.day - 1, days: 30)),
+            // Zero means no reading; as a resting rate it would inflate the load.
+            guard let average = activity.averageHr, average > 0, let seconds = activity.seconds,
+                  let rest = resting[activity.day] ?? PulseStats.median(PulseStats.window(resting, ending: activity.day - 1, days: 30)), rest > 0,
                   let max = maxHr(activities, before: activity.day),
                   let load = PulseLoad.trimp(minutes: seconds / 60, average: Double(average), resting: rest, max: max, coefficients)
             else { continue }

@@ -30,6 +30,42 @@ final class PulseMatcherTests: XCTestCase {
         XCTAssertNil(matched[lift.id])
     }
 
+    func testRunsNamedWithoutRunningAreRuns() {
+        let run = session(0, 60, isRun: true)
+        XCTAssertNotNil(PulseMatcher.match([run], [activity("a", 0, 60, type: "city_run")])[run.id])
+    }
+
+    func testBackToBackSessionsKeepTheirOwnRecording() {
+        let first = session(0, 60), second = session(60, 120)
+        let matched = PulseMatcher.match([second, first], [activity("b", 58, 121), activity("a", -3, 62)])
+        XCTAssertEqual(matched.mapValues(\.id), [first.id: "a", second.id: "b"])
+    }
+
+    func testAWorkoutLeftOpenKeepsItsStrengthRecording() {
+        let open = session(0, 300)
+        let recordings = [activity("walk", 90, 210, type: "walking"), activity("lift", 2, 60)]
+        XCTAssertEqual(PulseMatcher.match([open], recordings)[open.id]?.id, "lift")
+    }
+
+    func testEqualOverlapsPreferTheNearerStartInAnyOrder() {
+        let open = session(0, 300)
+        let near = activity("z", 1, 61), far = activity("a", 100, 160)
+        XCTAssertEqual(PulseMatcher.match([open], [near, far])[open.id]?.id, "z")
+        XCTAssertEqual(PulseMatcher.match([open], [far, near])[open.id]?.id, "z")
+    }
+
+    func testMidnightAndTimeZonesDoNotMatter() {
+        // Both sides are instants, so only the overlap counts, whatever day the watch files it under.
+        let late = session(0, 60)
+        var recording = activity("a", 0, 60)
+        recording = PulseActivity(id: "a", day: 99, start: recording.start, type: recording.type, seconds: recording.seconds)
+        XCTAssertNotNil(PulseMatcher.match([late], [recording])[late.id])
+    }
+
+    func testAnUnfinishedWorkoutHasNothingToCompare() {
+        XCTAssertNil(Workout(startedAt: base).pulseSession)
+    }
+
     func testZeroLengthWorkoutsNeverMatch() {
         let empty = session(10, 10)
         XCTAssertTrue(PulseMatcher.match([empty], [activity("a", 0, 60)]).isEmpty)
