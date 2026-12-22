@@ -1,6 +1,14 @@
 import Foundation
 
 extension PulseFacts {
+    /// Tells the suggestions card when to compute again without building the facts, which reads every logged set.
+    /// A sync counts when it starts and ends, not for each of its up to 135 blocks. An edited set doesn't show here:
+    /// workouts are edited on other screens, and the card computes again whenever it comes back.
+    @MainActor
+    static func fingerprint(archive: PulseArchive, today: Int, isSyncing: Bool, workouts: [Workout], unit: WeightUnit) -> [AnyHashable] {
+        [today, archive.lastSync, isSyncing, unit, workouts.map(\.endedAt)]
+    }
+
     /// `workouts` are finished ones, any section; only gym sessions count as strength.
     @MainActor
     init(archive: PulseArchive, metrics: PulseMetrics, today: Int, workouts: [Workout], unit: WeightUnit = .kg) {

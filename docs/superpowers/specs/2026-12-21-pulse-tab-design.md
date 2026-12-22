@@ -27,6 +27,7 @@ Success: open the tab in the morning, see a verdict with its reasons, and trust 
   same structure, never captured responses.
 - No composite "readiness score". The verdict is a rule over HRV against band, resting HR against baseline, sleep, load
   ratio and LLR's muscle recovery, and always lists its reasons.
+- VO2 max has its own card and one-year chart below the signals. It moves over months, so it never counts in the verdict.
 - A Garmin activity overlapping an LLR workout or run is the same session: load counts once and the watch adds heart rate.
 - Rules find issues; the AI only orders and words them. If it fails, the rule text shows instead.
 - AI is off until the user opts in. It gets daily summaries and rule results, never raw responses or the Garmin key.

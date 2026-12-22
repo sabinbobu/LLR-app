@@ -42,6 +42,7 @@ struct ProgramDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $inspecting) { exercise in
             NavigationStack { ExerciseDetailView(exercise: exercise, showsDoneButton: true) }
+                .outsideTabBar()
         }
     }
 

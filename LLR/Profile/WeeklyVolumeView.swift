@@ -79,7 +79,7 @@ struct WeeklyVolumeView: View {
                 Image(systemName: "info.circle")
             }
         }
-        .sheet(isPresented: $showingInfo) { infoSheet }
+        .sheet(isPresented: $showingInfo) { infoSheet.outsideTabBar() }
     }
 
     private var weekStepper: some View {

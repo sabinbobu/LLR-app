@@ -205,6 +205,15 @@ final class PulseSyncTests: XCTestCase {
         XCTAssertNotNil(after.nights[night])
     }
 
+    func testABlockSettledTooEarlyIsAskedAgain() {
+        // What the version that waited only two days left behind.
+        let block = PulseStream.block(of: today) - 1, end = PulseStream.range(ofBlock: block).upperBound
+        var archive = PulseArchive()
+        for stream in PulseStream.allCases { archive.settled[stream.rawValue] = [block] }
+        XCTAssertEqual(PulseSync.pending(archive, today: end + 14).filter { $0.block == block }.count, PulseStream.allCases.count)
+        XCTAssertFalse(PulseSync.pending(archive, today: end + 15).contains { $0.block == block })
+    }
+
     func testADeletedActivityDisappears() async throws {
         var archive = PulseArchive()
         let range = PulseStream.range(ofBlock: PulseStream.block(of: day("2026-03-02")))

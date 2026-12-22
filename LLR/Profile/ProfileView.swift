@@ -103,8 +103,6 @@ struct ProfileView: View {
                     }
                 }
                 .padding()
-                // The shared margin alone leaves the last card partly behind the tab bar.
-                .padding(.bottom, 40)
             }
             .navigationTitle("Profile")
             .navigationDestination(for: Workout.self) { HistoryDestination(workout: $0) }
@@ -120,7 +118,7 @@ struct ProfileView: View {
                     Image(systemName: "gearshape")
                 }
             }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingSettings) { SettingsView().outsideTabBar() }
         }
     }
 }

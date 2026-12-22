@@ -30,7 +30,7 @@ struct RoutineListView: View {
         .routineUndoToast(deleter)
         .navigationTitle("My Routines")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $editing) { RoutineBuilderView(routine: $0) }
+        .sheet(item: $editing) { RoutineBuilderView(routine: $0).outsideTabBar() }
     }
 
     private func row(_ routine: Routine) -> some View {

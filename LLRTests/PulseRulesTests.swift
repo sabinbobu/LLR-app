@@ -238,6 +238,31 @@ final class PulseRulesTests: XCTestCase {
         XCTAssertEqual(facts.strengthDays.sorted(), [today - 3, today - 1])
     }
 
+    @MainActor
+    func testOnlyARealChangeAsksForNewFindings() throws {
+        let container = try ModelContainer(for: Workout.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let workouts = (1...3).map { weeksAgo in
+            let workout = Workout(startedAt: PulseDate.date(today - 7 * weeksAgo))
+            workout.endedAt = workout.startedAt.addingTimeInterval(3600)
+            container.mainContext.insert(workout)
+            return workout
+        }
+        func fingerprint(_ archive: PulseArchive, isSyncing: Bool = false, _ workouts: [Workout]) -> [AnyHashable] {
+            PulseFacts.fingerprint(archive: archive, today: today, isSyncing: isSyncing, workouts: workouts, unit: .kg)
+        }
+        var archive = steady()
+        let before = fingerprint(archive, workouts), during = fingerprint(archive, isSyncing: true, workouts)
+        archive.nights[today] = nil
+        XCTAssertEqual(fingerprint(archive, isSyncing: true, workouts), during, "a block saved by a running sync")
+        XCTAssertNotEqual(fingerprint(archive, workouts), during, "a sync that ended early")
+        archive.lastSync = .now
+        XCTAssertNotEqual(fingerprint(archive, workouts), before, "a finished sync")
+
+        XCTAssertNotEqual(fingerprint(steady(), Array(workouts.dropLast())), before, "a deleted workout")
+        workouts[2].reschedule(startingAt: PulseDate.date(today - 30))
+        XCTAssertNotEqual(fingerprint(steady(), workouts), before, "an old workout moved to another day")
+    }
+
     private func facts(_ archive: PulseArchive) -> PulseFacts {
         PulseFacts(today: today, archive: archive, metrics: .compute(archive, today: today))
     }

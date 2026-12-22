@@ -38,10 +38,7 @@ struct PulseSummary: Equatable {
 
         let watched = signals.filter { $0.state == .watch }
         let good = signals.filter { $0.state == .good }
-        // A row can exist without a measurement; only days with one count as history.
-        let recorded = Set(archive.days.filter { $0.value.restingHr != nil }.keys)
-            .union(archive.nights.filter { $0.value.minutes != nil }.keys)
-            .union(archive.hrv.filter { $0.value.lastNight != nil }.keys)
+        let recorded = Self.recordedDays(archive)
         let hasHistory = recorded.count >= PulseBaselines.minimumDays
         if let newest = recorded.max(), newest < today - 1 {
             state = .learning
@@ -58,12 +55,30 @@ struct PulseSummary: Equatable {
         } else if hrv.state == .good || resting.state == .good {
             state = .good
             title = "Good to train"
-            detail = "In your usual range: " + good.map { Self.name($0.kind) }.formatted(.list(type: .and)) + "."
+            detail = "No warning signs in your " + good.map { Self.name($0.kind) }.formatted(.list(type: .and)) + "."
+        } else if hasHistory, hrv.value == nil, resting.value == nil {
+            // Neither average exists below 4 readings in 7 days, however long the history is.
+            state = .learning
+            title = "Not enough nights this week"
+            detail = "Recovery compares your last 7 days with your usual. Wear the watch on at least 4 nights."
         } else {
             state = .learning
             title = "Learning your normal"
             detail = "Recovery needs \(PulseBaselines.minimumDays) nights with the watch to know what is usual for you."
         }
+    }
+
+    /// A row can exist without a measurement; only days with one count as history.
+    static func recordedDays(_ archive: PulseArchive) -> Set<Int> {
+        Set(archive.days.filter { $0.value.restingHr != nil }.keys)
+            .union(archive.nights.filter { $0.value.minutes != nil }.keys)
+            .union(archive.hrv.filter { $0.value.lastNight != nil }.keys)
+    }
+
+    /// For the suggestions card when no rule fired. The rules stay silent on thin data, which is no all-clear.
+    static func noSuggestions(_ archive: PulseArchive) -> String {
+        recordedDays(archive).count < PulseBaselines.minimumDays
+            ? "Suggestions start after \(PulseBaselines.minimumDays) nights with the watch." : "Nothing needs changing right now."
     }
 
     static func name(_ kind: Kind) -> String {

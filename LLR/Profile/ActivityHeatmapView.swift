@@ -41,6 +41,7 @@ struct ActivityHeatmapView: View {
                     }
                     .padding(.vertical, 2)
                 }
+                .ignoresTabBarMargin()
                 .onAppear { proxy.scrollTo(ActivityHeatmap.weekCount - 1, anchor: .trailing) }
             }
 

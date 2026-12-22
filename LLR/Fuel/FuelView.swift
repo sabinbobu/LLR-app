@@ -11,6 +11,7 @@ struct FuelView: View {
     @AppStorage(StorageKey.fuelCarbsOverride) private var carbsOverride = 0.0
     @AppStorage(StorageKey.fuelFatOverride) private var fatOverride = 0.0
 
+    @Environment(\.tabBarHeight) private var tabBarHeight
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var adding = false
     @State private var addingManually = false
@@ -34,7 +35,8 @@ struct FuelView: View {
                     FuelDayView(day: day, targets: targets)
                 }
                 .padding()
-                .padding(.bottom, 80)
+                // Room for the + button, which floats above the tab bar.
+                .padding(.bottom, 60)
             }
             .background(Theme.background)
             .navigationTitle("Fuel")
@@ -46,9 +48,9 @@ struct FuelView: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) { addButton }
-            .sheet(isPresented: $adding) { AddFoodSheet(day: day) }
-            .sheet(isPresented: $addingManually) { FoodEditView(newAt: FoodLogTime.defaultTime(for: day)) {} }
-            .sheet(isPresented: $showingSettings) { FuelSettingsView() }
+            .sheet(isPresented: $adding) { AddFoodSheet(day: day).outsideTabBar() }
+            .sheet(isPresented: $addingManually) { FoodEditView(newAt: FoodLogTime.defaultTime(for: day)) {}.outsideTabBar() }
+            .sheet(isPresented: $showingSettings) { FuelSettingsView().outsideTabBar() }
             .sheet(isPresented: $pickingDay) { FuelDayPickerSheet(day: $day) }
         }
     }
@@ -88,7 +90,7 @@ struct FuelView: View {
                 .shadow(color: Theme.accent.opacity(0.4), radius: 12, y: 6)
         }
         .padding(.trailing, 20)
-        .padding(.bottom, 90)
+        .padding(.bottom, tabBarHeight + 16)
         .sensoryFeedback(.impact(weight: .light), trigger: addingManually || adding)
     }
 

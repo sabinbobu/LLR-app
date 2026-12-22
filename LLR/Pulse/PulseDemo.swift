@@ -37,13 +37,14 @@ enum PulseDemo {
                     id: "\(day)", day: day, start: Date(timeIntervalSince1970: midnight + 17 * 3600), type: isRun ? "running" : "strength_training",
                     name: isRun ? "Run" : "Strength", seconds: isRun ? 2700 : 3900, metres: isRun ? 7600 : nil,
                     averageHr: Int((isRun ? 148 : 116) + 6 * a), maxHr: isRun ? 184 : 158, kcal: 420, zones: [600, 1200, 600, 200, 60])
+                if isRun { archive.vo2.append(PulseVo2(day: day, sport: "running", value: 48 - Double(today - day) * 0.007 + 0.4 * a)) }
             }
         }
         return archive
     }
 
     private final class Key: GarminCredentialStore, @unchecked Sendable {
-        func value(_ account: String) -> String? { account == GarminKeychain.keyAccount ? "demo" : nil }
+        func value(_ account: String) -> String? { account == GarminKeychain.tokenAccount ? nil : "demo" }
         func set(_ value: String, for account: String) {}
     }
 }
