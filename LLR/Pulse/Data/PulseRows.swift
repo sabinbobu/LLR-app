@@ -60,6 +60,16 @@ struct PulseActivity: Codable, Equatable, Identifiable {
 struct PulseHeartSample: Equatable {
     let time: Date
     let bpm: Int
+
+    /// One number per sample, changing after every gap, so a chart can break the line there. Samples
+    /// come about every two minutes, so more than five apart means the watch was off.
+    static func runs(_ samples: [PulseHeartSample]) -> [Int] {
+        var run = 0
+        return samples.indices.map { index in
+            if index > 0, samples[index].time.timeIntervalSince(samples[index - 1].time) > 300 { run += 1 }
+            return run
+        }
+    }
 }
 
 struct PulseVo2: Codable, Equatable {

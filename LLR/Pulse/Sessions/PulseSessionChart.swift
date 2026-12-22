@@ -12,8 +12,8 @@ struct PulseSessionChart: View {
         let lastLabel = end.addingTimeInterval(-0.15 * end.timeIntervalSince(samples.first?.time ?? end))
         VStack(alignment: .leading, spacing: 6) {
             Chart {
-                ForEach(samples, id: \.time) { sample in
-                    LineMark(x: .value("Time", sample.time), y: .value("Heart rate", sample.bpm))
+                ForEach(Array(zip(samples, PulseHeartSample.runs(samples))), id: \.0.time) { sample, run in
+                    LineMark(x: .value("Time", sample.time), y: .value("Heart rate", sample.bpm), series: .value("Line", "\(run)"))
                         .foregroundStyle(Theme.accent)
                         .interpolationMethod(.monotone)
                 }
