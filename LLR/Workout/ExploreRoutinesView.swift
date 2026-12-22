@@ -68,6 +68,7 @@ struct ExploreRoutinesView: View {
             }
         }
         .scrollClipDisabled()
+        .ignoresTabBarMargin()
     }
 
     private func pill(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {

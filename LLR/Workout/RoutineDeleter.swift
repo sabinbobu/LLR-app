@@ -38,11 +38,14 @@ final class RoutineDeleter {
 private struct RoutineUndoToast: ViewModifier {
     let deleter: RoutineDeleter
     @Environment(\.modelContext) private var context
+    @Environment(\.tabBarHeight) private var tabBarHeight
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom) {
             if deleter.pending != nil {
                 UndoToast(title: "Routine deleted") { deleter.undo(in: context) }
+                    // The bar floats over this screen's bottom edge, and would hide Undo.
+                    .padding(.bottom, tabBarHeight)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }

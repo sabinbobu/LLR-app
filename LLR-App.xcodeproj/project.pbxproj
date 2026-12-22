@@ -360,6 +360,7 @@
 		E6AD0BC43EDD4368E5A15111 /* StretchRoutinesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D37FB71AABF22E9F87AD9149 /* StretchRoutinesTests.swift */; };
 		E79D1EABDC413558049778DC /* exercises.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B0E90E7456BE4A42735128A /* exercises.json */; };
 		E8332ADE0110121316306229 /* MuscleExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 656BA6DBB503A08BDC0371A9 /* MuscleExplorerView.swift */; };
+		E8CA488FD8FA4C833585120B /* TabBarLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FEB8961AFB1C8B5AA50D95C /* TabBarLayoutTests.swift */; };
 		E905FC12C845BD4B0B1E1987 /* HeightStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D58EC126466D4BA60D09EB8 /* HeightStep.swift */; };
 		E90A2168474CDE9235920E8F /* EffortStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894B7521687B408130498FCA /* EffortStats.swift */; };
 		E96A256A485842A8FFC64360 /* RunStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5C5B901321BD34E7B1FA59 /* RunStats.swift */; };
@@ -713,6 +714,7 @@
 		9DF7FB02ED7BA11B90F2E669 /* FuelTargetsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelTargetsLoader.swift; sourceTree = "<group>"; };
 		9EA63012C4A7B9543C4C0D29 /* TimedWarmupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimedWarmupTests.swift; sourceTree = "<group>"; };
 		9F77E32596F2721CA407AFA7 /* NutritionTargetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionTargetsTests.swift; sourceTree = "<group>"; };
+		9FEB8961AFB1C8B5AA50D95C /* TabBarLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarLayoutTests.swift; sourceTree = "<group>"; };
 		A0721D664E1CFFE47FB853DD /* TrackingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingMenu.swift; sourceTree = "<group>"; };
 		A0D859D224E0D760C92E59D2 /* PulseMuscleCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseMuscleCard.swift; sourceTree = "<group>"; };
 		A1991996AE7C14DDF0C8F2F1 /* FoodAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAnalysisTests.swift; sourceTree = "<group>"; };
@@ -1224,6 +1226,7 @@
 				1D620E148B7BDF52CF070D70 /* StructuralBalanceTests.swift */,
 				0CED645B7CD3C8697700D5BE /* SupersetTests.swift */,
 				5D444E53E6E589F6F5D6692F /* SwapFilterTests.swift */,
+				9FEB8961AFB1C8B5AA50D95C /* TabBarLayoutTests.swift */,
 				500A0111769961A3BE2B3102 /* ThemeContrastTests.swift */,
 				9EA63012C4A7B9543C4C0D29 /* TimedWarmupTests.swift */,
 				AA92274260991D71C027D17D /* TrackingTypeTests.swift */,
@@ -1736,6 +1739,7 @@
 				1E15CD9252199EB3C6D92197 /* StructuralBalanceTests.swift in Sources */,
 				4AD7C94CA34D5FC8EA7468B9 /* SupersetTests.swift in Sources */,
 				1343BC4CDD004ACBC5C6250A /* SwapFilterTests.swift in Sources */,
+				E8CA488FD8FA4C833585120B /* TabBarLayoutTests.swift in Sources */,
 				D3E8C7749A63BF7F88E02774 /* ThemeContrastTests.swift in Sources */,
 				7FC228EACEAE016CD9593992 /* TimedWarmupTests.swift in Sources */,
 				D7E501C7A408413F17E0ABAD /* TrackingTypeTests.swift in Sources */,

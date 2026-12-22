@@ -4,10 +4,16 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab
     @State private var presenter = ActiveWorkoutPresenter()
+    @State private var barHeight: CGFloat = 0
     // Section-agnostic like the Workout tab: one workout at a time, gym or Kineto.
     @Query(filter: #Predicate<Workout> { $0.endedAt == nil }) private var unfinished: [Workout]
+
+    /// The app always opens on Home; the layout test opens each tab in turn.
+    init(tab: AppTab = .home) {
+        _tab = State(initialValue: tab)
+    }
 
     var body: some View {
         Group {
@@ -19,16 +25,24 @@ struct MainTabView: View {
             case .profile: ProfileView()
             }
         }
-        // The floating bar sits over the scroll view's edge, so the last row ended right against it.
-        // Extra scroll-content space lets every tab screen (and the screens pushed from it) scroll
-        // its last row clear of the bar.
-        .contentMargins(.bottom, 32, for: .scrollContent)
-        .safeAreaInset(edge: .bottom) {
+        // The bars float over every tab screen and the screens pushed from it, so their scroll
+        // content gets the bars' real height to scroll its last row clear, mini bar included.
+        .contentMargins(.bottom, barHeight + 8, for: .scrollContent)
+        .environment(\.tabBarHeight, barHeight)
+        // An overlay, not a safe-area inset: an inset doesn't reliably reach the scroll views inside
+        // a NavigationStack, and where it did, the margin above would count the bars twice.
+        .overlay(alignment: .bottom) {
             VStack(spacing: 8) {
                 if let current = unfinished.first, presenter.presented == nil {
                     MiniWorkoutBar(workout: current, timer: .shared) { presenter.present(current) }
                 }
                 FloatingTabBar(selection: $tab)
+            }
+            // Can't loop: the bars' height never depends on the margin it sets.
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, height in barHeight = height }
+                }
             }
         }
         .fullScreenCover(item: $presenter.presented, onDismiss: presenter.coverDismissed) { workout in

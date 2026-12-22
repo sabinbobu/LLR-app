@@ -112,7 +112,7 @@ struct KinetoCatalogView: View {
         }
         .sheet(isPresented: $creating) {
             // Not opened straight away: presenting a sheet while this one dismisses gets dropped.
-            ExerciseEditorView(section: .kineto) { _ in }
+            ExerciseEditorView(section: .kineto) { _ in }.outsideTabBar()
         }
         .sheet(item: $inspectingCustom) { exercise in
             NavigationStack {
@@ -120,11 +120,13 @@ struct KinetoCatalogView: View {
                     KinetoExerciseDetailView(exercise: spec, row: exercise, onAdd: onAdd(for: exercise))
                 }
             }
+            .outsideTabBar()
         }
         .sheet(item: $inspecting) { exercise in
             NavigationStack {
                 KinetoExerciseDetailView(exercise: exercise, row: builtInRow(for: exercise), onAdd: onAdd(for: exercise))
             }
+            .outsideTabBar()
         }
     }
 
@@ -144,6 +146,7 @@ struct KinetoCatalogView: View {
             }
         }
         .scrollClipDisabled()
+        .ignoresTabBarMargin()
     }
 
     private func pill(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
