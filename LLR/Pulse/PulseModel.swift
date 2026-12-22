@@ -41,7 +41,10 @@ final class PulseModel {
         self.makeClient = makeClient
         self.now = now
         today = PulseDate.day(of: now())
-        isConnected = !(credentials.value(GarminKeychain.keyAccount) ?? "").isEmpty
+        let key = credentials.value(GarminKeychain.keyAccount) ?? ""
+        isConnected = !key.isEmpty
+        // Installs from before this was remembered: what they have was fetched with the key they have.
+        if !key.isEmpty, credentials.value(GarminKeychain.archiveKeyAccount) == nil { credentials.set(key, for: GarminKeychain.archiveKeyAccount) }
     }
 
     /// Call when the tab appears or the app returns to the foreground.
@@ -112,7 +115,7 @@ final class PulseModel {
         connection += 1
         running?.cancel()
         credentials.set(key, for: GarminKeychain.keyAccount)
-        // A token from the old key would keep working and hide that the new key is wrong.
+        // It still opens the old account, so it must not outlive its key.
         credentials.set("", for: GarminKeychain.tokenAccount)
         isConnected = !key.isEmpty
         problem = nil
@@ -126,6 +129,7 @@ final class PulseModel {
         await loading?.value
         await running?.value
         files.erase()
+        credentials.set("", for: GarminKeychain.archiveKeyAccount)
         archive = PulseArchive()
         metrics = PulseMetrics()
     }
@@ -162,7 +166,16 @@ final class PulseModel {
     /// ends the requests of an app it suspended. Those continue on the next visit without a wait.
     private func sync(today: Int) async -> Bool {
         do {
-            let (synced, outcome) = try await PulseSync(client: makeClient(), files: files, now: now)
+            let client = makeClient(), key = credentials.value(GarminKeychain.keyAccount) ?? ""
+            // A new key may be another account's, whose data must not join what is here. Garmin has to
+            // accept it before anything is fetched again, so a mistyped key costs nothing.
+            if credentials.value(GarminKeychain.archiveKeyAccount) != key {
+                try await client.renew()
+                try Task.checkCancellation()
+                try files.startOver(&archive)
+                credentials.set(key, for: GarminKeychain.archiveKeyAccount)
+            }
+            let (synced, outcome) = try await PulseSync(client: client, files: files, now: now)
                 .run(archive, today: today) { [weak self] archive, fraction in
                     let metrics = PulseMetrics.compute(archive, today: today)
                     await self?.show(archive, metrics, fraction)
@@ -174,7 +187,7 @@ final class PulseModel {
         } catch {
             guard !Task.isCancelled, !(error is CancellationError) else { return true }
             problem = error.localizedDescription
-            return false
+            return (error as? GarminError) == .offline
         }
     }
 
