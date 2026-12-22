@@ -24,6 +24,6 @@ Not testable without the phone: everything in this section. CI only runs unit te
 
 ## 3. Known leftovers
 
-- Tab bar covering the end of scroll content, and the routine Undo toast: #85.
-- VO2 max is synced but shown nowhere, and the weekend shift in sleep times is computed but not shown. Show them or drop them.
+- Tab bar covering the end of scroll content, and the routine Undo toast: #85. Once it is in, remove the extra bottom padding in `PulseVo2View`.
+- The weekend shift in sleep times is computed but not shown. Show it or drop it.
 - After switching accounts, the old account's rows from more than two years ago stay. No chart reaches that far back.
