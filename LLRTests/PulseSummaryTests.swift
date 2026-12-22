@@ -7,6 +7,7 @@ final class PulseSummaryTests: XCTestCase {
     func testSteadyWeeksAreGoodToTrain() {
         let summary = summarise(steady())
         XCTAssertEqual(summary.title, "Good to train")
+        XCTAssertEqual(summary.detail, noWarnings)
         XCTAssertEqual(summary.signals.map(\.kind), [.hrv, .restingHr, .sleep, .load])
         XCTAssertEqual(signal(.restingHr, summary).value, "50 bpm")
         XCTAssertEqual(signal(.sleep, summary).value, "7 h 30 min")
@@ -35,6 +36,7 @@ final class PulseSummaryTests: XCTestCase {
         var archive = steady()
         for d in today - 6...today { archive.days[d]?.restingHr = 54 }
         XCTAssertEqual(signal(.restingHr, summarise(archive)).state, .good)
+        XCTAssertEqual(summarise(archive).detail, noWarnings, "four beats up is no warning, but not the usual range either")
         for d in today - 6...today { archive.days[d]?.restingHr = 55 }
         XCTAssertEqual(signal(.restingHr, summarise(archive)).state, .watch)
     }
@@ -62,6 +64,22 @@ final class PulseSummaryTests: XCTestCase {
         XCTAssertEqual(signal(.load, summary).detail, "7 of 28 days")
     }
 
+    func testTooFewNightsThisWeekSaysSo() {
+        var archive = steady()
+        for d in today - 6...today - 3 {
+            archive.days[d]?.restingHr = nil
+            archive.hrv[d]?.lastNight = nil
+            archive.nights[d]?.minutes = nil
+        }
+        let summary = summarise(archive)
+        XCTAssertEqual(summary.state, .learning)
+        XCTAssertEqual(summary.title, "Not enough nights this week")
+        XCTAssertEqual(summary.detail, "Recovery compares your last 7 days with your usual. Wear the watch on at least 4 nights.")
+        archive.hrv[today - 3]?.lastNight = 60
+        XCTAssertEqual(summarise(archive).title, "Good to train")
+        XCTAssertEqual(summarise(steady(days: 20)).title, "Learning your normal", "21 nights, all of this week's among them")
+    }
+
     func testNoVerdictUnder21Nights() {
         for (nights, title) in [(7, "Learning your normal"), (20, "Learning your normal"), (21, "One thing to watch")] {
             var archive = steady(days: nights - 1)
@@ -70,6 +88,17 @@ final class PulseSummaryTests: XCTestCase {
             XCTAssertEqual(summary.title, title, "\(nights) nights")
             XCTAssertEqual(signal(.sleep, summary).state, .watch)
         }
+    }
+
+    func testNoSuggestionsIsAnAllClearOnlyAfter21Nights() {
+        let waiting = "Suggestions start after 21 nights with the watch."
+        var archive = steady(days: 20)
+        XCTAssertEqual(PulseSummary.noSuggestions(archive), "Nothing needs changing right now.")
+        archive.days[today]?.restingHr = nil
+        archive.hrv[today]?.lastNight = nil
+        archive.nights[today]?.minutes = nil
+        XCTAssertEqual(PulseSummary.noSuggestions(archive), waiting, "a row without a measurement is not a night")
+        XCTAssertEqual(PulseSummary.noSuggestions(steady(days: 19)), waiting)
     }
 
     func testRowsWithoutAMeasurementAreNotRecentData() {
@@ -97,6 +126,9 @@ final class PulseSummaryTests: XCTestCase {
     func testDurationRoundsBeforeSplitting() {
         XCTAssertEqual(PulseSummary.duration(419.7), "7 h 0 min")
     }
+
+    // Joined the way the phone's language does it, so the test holds in any region.
+    private let noWarnings = "No warning signs in your " + ["HRV", "resting heart rate", "sleep", "training load"].formatted(.list(type: .and)) + "."
 
     private func summarise(_ archive: PulseArchive) -> PulseSummary {
         PulseSummary(archive: archive, metrics: .compute(archive, today: today), today: today)
