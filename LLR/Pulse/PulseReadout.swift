@@ -19,8 +19,7 @@ struct PulseReadout: View {
 
     private var when: String {
         guard let day = point?.day else { return "No data in this range" }
-        let date = PulseDate.date(day).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return range.isWeekly ? "Week of \(date)" : date
+        return PulseTrend.when(day, range: range, today: PulseDate.day(of: .now))
     }
 
     private var value: String {

@@ -14,11 +14,12 @@ struct PulseLevelChart: View {
             ForEach(points) { point in
                 let date = PulseDate.date(point.day)
                 if let low = point.low, let high = point.high {
-                    AreaMark(x: .value("Date", date), yStart: .value("Usual low", low), yEnd: .value("Usual high", high))
+                    AreaMark(x: .value("Date", date), yStart: .value("Usual low", low), yEnd: .value("Usual high", high),
+                             series: .value("Band", "band\(point.bandRun)"))
                         .foregroundStyle(Theme.accent.opacity(0.12))
                 }
                 if let usual = point.usual {
-                    LineMark(x: .value("Date", date), y: .value("Usual", usual), series: .value("Line", "usual"))
+                    LineMark(x: .value("Date", date), y: .value("Usual", usual), series: .value("Line", "usual\(point.usualRun)"))
                         .foregroundStyle(Color.secondary)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 }
