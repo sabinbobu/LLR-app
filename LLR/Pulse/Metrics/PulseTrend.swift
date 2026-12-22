@@ -107,6 +107,13 @@ enum PulseTrend {
         }
     }
 
+    /// The last VO2 max estimate of each week over the past year, so the newest mark is the figure the tab shows.
+    /// Weeks without one are left out: an estimate stands until the next.
+    static func vo2(_ archive: PulseArchive, today: Int) -> [PulseVo2] {
+        let year = archive.vo2.filter { $0.day > today - PulseRange.year.days }
+        return Dictionary(year.map { (PulseDate.monday(of: $0.day), $0) }) { $1 }.values.sorted { $0.day < $1.day }
+    }
+
     private static func days(_ today: Int, _ range: PulseRange) -> ClosedRange<Int> {
         let first = today - range.days + 1
         // From a Monday, so the first weekly mark isn't a part-week that looks like a drop.

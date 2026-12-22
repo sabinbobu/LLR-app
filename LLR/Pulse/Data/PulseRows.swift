@@ -72,8 +72,11 @@ struct PulseHeartSample: Equatable {
     }
 }
 
-struct PulseVo2: Codable, Equatable {
+struct PulseVo2: Codable, Equatable, Identifiable {
     let day: Int
     let sport: String
     let value: Double
+    var id: Int { day }
+    /// One decimal, because a whole number would hide most changes.
+    var text: String { value.formatted(.number.precision(.fractionLength(1))) }
 }

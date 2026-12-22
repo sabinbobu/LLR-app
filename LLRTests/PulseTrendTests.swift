@@ -86,6 +86,20 @@ final class PulseTrendTests: XCTestCase {
         XCTAssertEqual(nights.filter { $0.minutes != nil }.map(\.day), [today])
     }
 
+    func testVo2MaxIsTheLastEstimateOfEachWeekForAYear() {
+        var archive = PulseArchive()
+        XCTAssertTrue(PulseTrend.vo2(archive, today: today).isEmpty)
+        let lastWeek = today - 7
+        archive.vo2 = [(today - 364, 40), (today - 363, 41), (lastWeek, 47.9), (lastWeek + 5, 48.2), (lastWeek + 5, 48.4)]
+            .map { PulseVo2(day: $0.0, sport: "running", value: $0.1) }
+        let points = PulseTrend.vo2(archive, today: today)
+        XCTAssertEqual(points.map(\.day), [today - 363, lastWeek + 5], "no marks for the weeks between")
+        XCTAssertEqual(points.map(\.value), [41, 48.4])
+        XCTAssertEqual(points.last, archive.vo2.last, "the tab and the chart must show the same figure")
+        XCTAssertTrue(PulseTrend.vo2(archive, today: today + 400).isEmpty, "too old to call current")
+        XCTAssertGreaterThan(PulseTrend.vo2(demo().0, today: today).count, 40)
+    }
+
     func testScrubbingPicksTheNearestMark() {
         let points = [PulseTrendPoint(day: 100), PulseTrendPoint(day: 107)]
         XCTAssertEqual(points.nearest(to: PulseDate.date(102))?.day, 100)

@@ -29,6 +29,7 @@ struct PulseTodayView: View {
                 .buttonStyle(.plain)
             }
         }
+        PulseVo2Card(model: model)
         PulseMuscleCard()
         PulseSuggestionsCard(model: model)
         PulseTrendCard(kind: .hrv, model: model)
