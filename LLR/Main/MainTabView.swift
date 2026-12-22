@@ -4,11 +4,16 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab
     @State private var presenter = ActiveWorkoutPresenter()
     @State private var barHeight: CGFloat = 0
     // Section-agnostic like the Workout tab: one workout at a time, gym or Kineto.
     @Query(filter: #Predicate<Workout> { $0.endedAt == nil }) private var unfinished: [Workout]
+
+    /// The app always opens on Home; the layout test opens each tab in turn.
+    init(tab: AppTab = .home) {
+        _tab = State(initialValue: tab)
+    }
 
     var body: some View {
         Group {
