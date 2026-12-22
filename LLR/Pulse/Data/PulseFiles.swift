@@ -46,6 +46,13 @@ struct PulseFiles: Sendable {
         try body.write(to: heartRateURL(day), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
+    /// Has every block fetched again. Rows stay until then; the cached heart rate can't, as no sync replaces it.
+    func startOver(_ archive: inout PulseArchive) throws {
+        archive.settled = [:]
+        try? FileManager.default.removeItem(at: folder.appending(path: "heartrate"))
+        try save(archive)
+    }
+
     private func heartRateURL(_ day: Int) -> URL { folder.appending(path: "heartrate/\(day).json") }
 
     func replay(into archive: inout PulseArchive) {

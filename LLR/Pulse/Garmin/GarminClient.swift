@@ -77,11 +77,12 @@ actor GarminClient {
         guard credentials.value(GarminKeychain.keyAccount) == key else { throw CancellationError() }
         switch response.statusCode {
         case 200..<300: break
-        case 401, 403: throw GarminError.badKey
         case 429: throw GarminError.rateLimited
+        // A sync takes a 4xx for "nothing in this block", which a refused key must not pass for.
+        case 400..<500 where ![408, 425].contains(response.statusCode): throw GarminError.badKey
         default: throw GarminError.server(response.statusCode)
         }
-        let fresh = try GarminToken(jwt: String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
+        let fresh = try GarminToken(jwt: String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines), key: key)
         token = fresh
         if let stored = try? JSONEncoder().encode(fresh) {
             credentials.set(String(decoding: stored, as: UTF8.self), for: GarminKeychain.tokenAccount)
@@ -89,8 +90,11 @@ actor GarminClient {
     }
 
     private func currentToken() async throws -> GarminToken {
-        if token == nil, let stored = credentials.value(GarminKeychain.tokenAccount) {
-            token = try? JSONDecoder().decode(GarminToken.self, from: Data(stored.utf8))
+        // The key can change between `renew`'s check and its save, which leaves the old account's token stored.
+        if token == nil, let stored = credentials.value(GarminKeychain.tokenAccount),
+           let saved = try? JSONDecoder().decode(GarminToken.self, from: Data(stored.utf8)),
+           saved.key == credentials.value(GarminKeychain.keyAccount) {
+            token = saved
         }
         if token?.needsRenewal(at: now()) ?? true { try await renew() }
         guard let token else { throw GarminError.unreadable }

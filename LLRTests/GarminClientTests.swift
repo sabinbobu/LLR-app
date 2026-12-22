@@ -10,6 +10,22 @@ final class GarminClientTests: XCTestCase {
         XCTAssertEqual(rig.server.tokenCalls, 1)
     }
 
+    func testAStoredTokenIsNotUsedWithAnotherKey() async throws {
+        let rig = Rig([.init(200), .init(200)])
+        _ = try await rig.client.json(rig.endpoint)
+        // What a key change in the instant before the old key's token is saved leaves behind.
+        rig.credentials.set("other-key", for: GarminKeychain.keyAccount)
+        _ = try await rig.makeClient().json(rig.endpoint)
+        XCTAssertEqual(rig.server.tokenCalls, 2)
+    }
+
+    func testATokenStoredWithoutItsKeyIsRenewed() async throws {
+        let rig = Rig([.init(200)])
+        rig.credentials.set(#"{"jwt":"h.e30.s","expiresAt":2000000000}"#, for: GarminKeychain.tokenAccount)
+        _ = try await rig.client.json(rig.endpoint)
+        XCTAssertEqual(rig.server.tokenCalls, 1)
+    }
+
     func testTokenRenewsInsideItsLastHour() async throws {
         let rig = Rig([.init(200), .init(200)])
         _ = try await rig.client.json(rig.endpoint)
@@ -33,6 +49,14 @@ final class GarminClientTests: XCTestCase {
     func testARejectedKeySaysSo() async {
         let rig = Rig([], tokenStatus: 403)
         await assertThrows(.badKey) { try await rig.client.json(rig.endpoint) }
+    }
+
+    func testARefusedRenewalIsNotTakenForAMissingBlock() async {
+        for (status, expected) in [(400, GarminError.badKey), (404, .badKey), (408, .server(408)), (425, .server(425)),
+                                   (429, .rateLimited), (500, .server(500))] {
+            let rig = Rig([], tokenStatus: status)
+            await assertThrows(expected) { try await rig.client.json(rig.endpoint) }
+        }
     }
 
     func testNoKeyNeverReachesTheNetwork() async {
@@ -140,8 +164,8 @@ final class GarminClientTests: XCTestCase {
     }
 
     func testMalformedTokenIsRejected() {
-        XCTAssertThrowsError(try GarminToken(jwt: "nope"))
-        XCTAssertThrowsError(try GarminToken(jwt: "a.b.c"))
+        XCTAssertThrowsError(try GarminToken(jwt: "nope", key: "k"))
+        XCTAssertThrowsError(try GarminToken(jwt: "a.b.c", key: "k"))
     }
 
     private func assertThrows(_ expected: GarminError, _ body: () async throws -> Data?, line: UInt = #line) async {
@@ -185,7 +209,7 @@ final class StubCredentials: GarminCredentialStore, @unchecked Sendable {
 final class StubGarmin: @unchecked Sendable {
     private let lock = NSLock()
     private let clock: StubClock
-    private let tokenStatus: Int
+    var tokenStatus: Int
     private var replies: [StubReply]
     private(set) var requests: [URLRequest] = []
     private(set) var startTimes: [Date] = []
@@ -233,7 +257,7 @@ struct Rig {
     let clock = StubClock()
     let server: StubGarmin
     let client: GarminClient
-    private let credentials: StubCredentials
+    let credentials: StubCredentials
     private let budget: Int
     let endpoint = GarminEndpoint.dailySummaries("2026-12-01", "2026-12-02")
 
