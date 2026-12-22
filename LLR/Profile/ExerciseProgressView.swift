@@ -114,6 +114,7 @@ struct ExerciseProgressView: View {
                     }
                 }
             }
+            .ignoresTabBarMargin()
         }
         .padding(16)
     }

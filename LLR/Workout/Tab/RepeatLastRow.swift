@@ -29,6 +29,7 @@ struct RepeatLastRow: View {
                 }
             }
             .scrollClipDisabled()
+            .ignoresTabBarMargin()
             if !canStart {
                 Text("Finish or resume your open workout to repeat another.")
                     .font(.footnote)

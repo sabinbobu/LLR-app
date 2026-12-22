@@ -30,7 +30,7 @@ struct WorkoutTabView: View {
                             .buttonStyle(.secondaryRole)
                         Button(action: logPastWorkout) { Label("Log Past", systemImage: "clock.arrow.circlepath") }
                             .buttonStyle(.secondaryRole)
-                            .fullScreenCover(item: $loggingPast) { WorkoutEditorView(workout: $0, isNew: true) }
+                            .fullScreenCover(item: $loggingPast) { WorkoutEditorView(workout: $0, isNew: true).outsideTabBar() }
                     }
 
                     if !recent.isEmpty {
@@ -73,8 +73,8 @@ struct WorkoutTabView: View {
             .routineUndoToast(deleter)
             .navigationTitle("Workout")
         }
-        .sheet(item: $buildingRoutine) { RoutineBuilderView(routine: $0) }
-        .sheet(isPresented: $addingRun) { AddRunSheet() }
+        .sheet(item: $buildingRoutine) { RoutineBuilderView(routine: $0).outsideTabBar() }
+        .sheet(isPresented: $addingRun) { AddRunSheet().outsideTabBar() }
     }
 
     /// One large primary button: the most common thing to do on this tab is start a session.

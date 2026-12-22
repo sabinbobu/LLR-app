@@ -62,3 +62,29 @@ struct FloatingTabBar: View {
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
+
+private struct TabBarHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Height of everything floating at the bottom of a tab, for overlays that must sit above it.
+    /// Scroll content doesn't need it: MainTabView already sets its margin.
+    var tabBarHeight: CGFloat {
+        get { self[TabBarHeightKey.self] }
+        set { self[TabBarHeightKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// For scrolling sheets and covers opened from a tab screen: they cover the tab bar but can
+    /// inherit the margin that clears it, which would leave a tall gap under their last row.
+    func outsideTabBar() -> some View {
+        contentMargins(.bottom, 32, for: .scrollContent)
+    }
+
+    /// For horizontal scroll views, where an inherited bottom margin would make the row itself taller.
+    func ignoresTabBarMargin() -> some View {
+        contentMargins(.bottom, 0, for: .scrollContent)
+    }
+}

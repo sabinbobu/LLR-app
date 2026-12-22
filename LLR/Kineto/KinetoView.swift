@@ -68,16 +68,16 @@ struct KinetoView: View {
         .onAppear { if !isCleared, !modalActive { showingGate = true } }
         // The hub sits behind the gate; closing the gate any way but Continue must not reveal it.
         .fullScreenCover(isPresented: $showingGate, onDismiss: { if !isCleared { dismiss() } }) {
-            KinetoGateView { showingGate = false }
+            KinetoGateView { showingGate = false }.outsideTabBar()
         }
-        .sheet(item: $buildingRoutine) { RoutineBuilderView(routine: $0) }
+        .sheet(item: $buildingRoutine) { RoutineBuilderView(routine: $0).outsideTabBar() }
         .sheet(item: $checkingIn, onDismiss: {
             if let workout = startedWorkout {
                 startedWorkout = nil
                 onStart(workout)
             }
         }) { routine in
-            PainCheckInSheet(routine: routine) { startedWorkout = $0 }
+            PainCheckInSheet(routine: routine) { startedWorkout = $0 }.outsideTabBar()
         }
     }
 

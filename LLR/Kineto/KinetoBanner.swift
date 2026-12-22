@@ -16,7 +16,7 @@ struct KinetoBanner: View {
         .padding(12)
         .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
         .sheet(isPresented: $showingRedFlags) {
-            NavigationStack { RedFlagsView(mode: .info) }
+            NavigationStack { RedFlagsView(mode: .info) }.outsideTabBar()
         }
     }
 }

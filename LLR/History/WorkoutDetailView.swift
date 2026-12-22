@@ -140,9 +140,9 @@ struct WorkoutDetailView: View {
             }
             .accessibilityLabel("More")
         }
-        .fullScreenCover(isPresented: $editing) { WorkoutEditorView(workout: workout) }
+        .fullScreenCover(isPresented: $editing) { WorkoutEditorView(workout: workout).outsideTabBar() }
         // Opens the new routine straight away, so it can be renamed or trimmed while it's in mind.
-        .sheet(item: $savedRoutine) { RoutineBuilderView(routine: $0) }
+        .sheet(item: $savedRoutine) { RoutineBuilderView(routine: $0).outsideTabBar() }
         .sheet(isPresented: $showingShare) {
             WorkoutShareCard(workout: workout, recap: WorkoutRecap(workout), unit: unit)
                 .presentationDetents([.medium])
