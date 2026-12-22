@@ -28,7 +28,6 @@ struct PulseVo2View: View {
                 .surfaceCard()
             }
             .padding()
-            .padding(.bottom, 40)
         }
         .background(Theme.background)
         .navigationTitle("VO2 max")
